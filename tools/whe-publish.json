@@ -5,42 +5,191 @@
   "remoteRoot": "/srv/wow-cdn",
   "channel": "live",
   "realms": [
-    { "name": "War", "description": "The stable realm, usually online" },
-    { "name": "Peace" }
+    {
+      "name": "War",
+      "description": "The stable realm, usually online"
+    },
+    {
+      "name": "Peace"
+    },
+    {
+      "name": "256-bit",
+      "description": "Test realm: every race, the Wandering Isle, Pandaria and Exile's Reach"
+    }
   ],
-  "files": ["WowClient64.exe", "XvidDecoder.dll", "OpenAL64.dll", "Data/*.mpq", "Data/*.MPQ"],
-  "folders": ["Data/enUS", "Data/patch-A.MPQ", "Data/Retail", "Interface", "Data/patch-A.war.MPQ"],
-  "exclude": ["Data/Retail/Cache/*", "*.log", "*.pdb", "*.zip", "Thumbs.db", "desktop.ini", ".git*"],
+  "files": [
+    "WowClient64.exe",
+    "XvidDecoder.dll",
+    "OpenAL64.dll",
+    "Data/*.mpq",
+    "Data/*.MPQ"
+  ],
+  "folders": [
+    "Data/enUS",
+    "Data/patch-WHE.MPQ",
+    "Data/Retail",
+    "Interface",
+    "Data/patch-WHE.war.MPQ",
+    "Data/patch-WHE.peace.MPQ",
+    "Data/patch-WHE.256-bit.MPQ",
+    "Data/patch-MoP.MPQ",
+    "Data/patch-ER.MPQ"
+  ],
+  "exclude": [
+    "Data/Retail/Cache/*",
+    "*.log",
+    "*.pdb",
+    "*.zip",
+    "Thumbs.db",
+    "desktop.ini",
+    ".git*"
+  ],
   "extras": {
     "msvcp140.dll": "C:/Windows/System32/msvcp140.dll",
     "vcruntime140.dll": "C:/Windows/System32/vcruntime140.dll",
     "vcruntime140_1.dll": "C:/Windows/System32/vcruntime140_1.dll"
   },
-  "bundleRoots": ["Data/patch-A.MPQ", "Data/patch-B.MPQ", "Data/Retail/Pack", "Data/enUS", "Interface", "Data/patch-A.war.MPQ"],
-  "loose": ["Data/patch-A.MPQ/DBFilesClient", "Data/patch-B.MPQ/DBFilesClient", "Data/patch-A.war.MPQ/DBFilesClient"],
+  "bundleRoots": [
+    "Data/patch-WHE.MPQ",
+    "Data/Retail/Pack",
+    "Data/enUS",
+    "Interface",
+    "Data/patch-WHE.war.MPQ",
+    "Data/patch-WHE.peace.MPQ",
+    "Data/patch-WHE.256-bit.MPQ",
+    "Data/patch-MoP.MPQ",
+    "Data/patch-ER.MPQ"
+  ],
+  "loose": [
+    "Data/patch-WHE.war.MPQ/DBFilesClient",
+    "Data/patch-WHE.peace.MPQ/DBFilesClient",
+    "Data/patch-WHE.256-bit.MPQ/DBFilesClient"
+  ],
   "bundleMaxMB": 150,
   "bundleMinFiles": 16,
   "ifMissing": [
-    "Data/common.MPQ", "Data/common-2.MPQ", "Data/expansion.MPQ", "Data/lichking.MPQ",
-    "Data/patch.MPQ", "Data/patch-2.MPQ", "Data/patch-3.MPQ", "Data/enUS/*.MPQ"
+    "Data/common.MPQ",
+    "Data/common-2.MPQ",
+    "Data/expansion.MPQ",
+    "Data/lichking.MPQ",
+    "Data/patch.MPQ",
+    "Data/patch-2.MPQ",
+    "Data/patch-3.MPQ",
+    "Data/enUS/*.MPQ"
   ],
-  "prune": ["Data/patch-A.MPQ", "Data/patch-B.MPQ", "Data/DBFilesClient", "Data/patch-A.war.MPQ"],
-  "remove": ["Data/patch-4.MPQ", "Data/PATCH-M.MPQ"],
+  "prune": [
+    "Data/patch-A.MPQ",
+    "Data/patch-B.MPQ",
+    "Data/DBFilesClient",
+    "Data/patch-A.war.MPQ",
+    "Data/patch-WHE.MPQ",
+    "Data/patch-WHE.war.MPQ",
+    "Data/patch-WHE.peace.MPQ",
+    "Data/patch-WHE.256-bit.MPQ",
+    "Data/patch-MoP.MPQ",
+    "Data/patch-ER.MPQ"
+  ],
+  "remove": [
+    "Data/patch-4.MPQ",
+    "Data/PATCH-M.MPQ"
+  ],
   "patches": [
     {
-      "id": "oa-maps", "title": "Open Azeroth maps",
+      "id": "whe",
+      "title": "WHE interface",
+      "description": "Interface, icons and glue screens of the custom races and features.",
+      "paths": [
+        "Data/patch-WHE.MPQ"
+      ]
+    },
+    {
+      "id": "whe-realms",
+      "title": "Realm data",
+      "description": "Each realm's DBCs. The client loads only the one for the realm you play on.",
+      "paths": [
+        "Data/patch-WHE.war.MPQ",
+        "Data/patch-WHE.peace.MPQ",
+        "Data/patch-WHE.256-bit.MPQ"
+      ]
+    },
+    {
+      "id": "whe-assets",
+      "title": "WHE models and textures",
+      "description": "Character, creature, item and world art for the custom races and features.",
+      "paths": [
+        "Data/patch-WHE-assets.MPQ"
+      ]
+    },
+    {
+      "id": "retail",
+      "title": "Retail race files",
+      "description": "Models and textures the retail-model races are drawn with.",
+      "paths": [
+        "Data/Retail"
+      ]
+    },
+    {
+      "id": "whe-sounds",
+      "title": "WHE sounds",
+      "optional": true,
+      "description": "Voices, creature and spell sounds, cinematic voices and music for the custom races and features.",
+      "paths": [
+        "Data/patch-WHE-sounds.MPQ"
+      ]
+    },
+    {
+      "id": "whe-cinematics",
+      "title": "WHE cinematics",
+      "optional": true,
+      "description": "The Goblin intro movie.",
+      "paths": [
+        "Data/patch-WHE-cinematics.MPQ"
+      ]
+    },
+    {
+      "id": "oa-maps",
+      "title": "Open Azeroth maps",
       "description": "Open Azeroth's terrain and buildings (v41). War's world needs it.",
-      "paths": ["Data/patch-OAMaps.MPQ"]
+      "paths": [
+        "Data/patch-OAMaps.MPQ"
+      ]
     },
     {
-      "id": "oa-ocean", "title": "Open Azeroth seas", "optional": true,
+      "id": "oa-ocean",
+      "title": "Open Azeroth seas",
+      "optional": true,
       "description": "Fills the empty ocean around Eastern Kingdoms and Kalimdor. Looks only.",
-      "paths": ["Data/patch-OAOcean.MPQ"]
+      "paths": [
+        "Data/patch-OAOcean.MPQ"
+      ]
     },
     {
-      "id": "oa-music", "title": "Open Azeroth music", "optional": true,
+      "id": "oa-music",
+      "title": "Open Azeroth music",
+      "optional": true,
       "description": "Music for Open Azeroth's new zones. Without it they play stock music or none.",
-      "paths": ["Data/patch-OAMusic.MPQ"]
+      "paths": [
+        "Data/patch-OAMusic.MPQ"
+      ]
+    },
+    {
+      "id": "mop",
+      "title": "Wandering Isle and Pandaria",
+      "optional": true,
+      "description": "Only needed to go to the Wandering Isle or Pandaria (256-bit realm).",
+      "paths": [
+        "Data/patch-MoP.MPQ",
+        "Data/Patch-5.mpq"
+      ]
+    },
+    {
+      "id": "exiles-reach",
+      "title": "Exile's Reach",
+      "optional": true,
+      "description": "Only needed to go to Exile's Reach and Darkmaul Citadel (256-bit realm).",
+      "paths": [
+        "Data/patch-ER.MPQ"
+      ]
     }
   ]
 }
