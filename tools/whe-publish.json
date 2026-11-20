@@ -36,6 +36,8 @@
     "Data/patch-ER.MPQ"
   ],
   "exclude": [
+    "*.before-*",
+    "*.bk",
     "Data/Retail/Cache/*",
     "*.log",
     "*.pdb",
