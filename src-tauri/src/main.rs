@@ -124,6 +124,9 @@ struct LauncherSettings {
     /// Linux only: what runs the Windows client. Empty picks wine from PATH, or else Steam's Proton.
     #[serde(default)]
     wine_command: String,
+    /// Ids of the manifest's optional patches the player opted out of. Repair removes their files.
+    #[serde(default)]
+    skipped_patches: Vec<String>,
 }
 
 impl Default for LauncherSettings {
@@ -158,6 +161,7 @@ impl Default for LauncherSettings {
             close_action: default_close_action(),
             play_action: default_play_action(),
             wine_command: String::new(),
+            skipped_patches: Vec::new(),
         }
     }
 }
@@ -289,6 +293,22 @@ struct PatchManifest {
     /// the realm-tagged patches (patch-A.<realm>.MPQ) the client loads.
     #[serde(default)]
     realms: Vec<ManifestRealm>,
+    /// The patches shown in Settings, each a group of manifest paths (files or folders). Optional ones can be
+    /// turned off; required ones are listed so players can see what they have and why.
+    #[serde(default)]
+    patches: Vec<ManifestPatch>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ManifestPatch {
+    id: String,
+    title: String,
+    #[serde(default)]
+    description: Option<String>,
+    paths: Vec<String>,
+    #[serde(default)]
+    optional: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1206,6 +1226,15 @@ fn patch_bundle_source(
     )
 }
 
+/// Whether the player turned off the optional patch this manifest path belongs to.
+fn opted_out(manifest: &PatchManifest, settings: &LauncherSettings, path: &str) -> bool {
+    manifest.patches.iter().any(|patch| {
+        patch.optional
+            && settings.skipped_patches.iter().any(|id| id == &patch.id)
+            && patch.paths.iter().any(|parent| path_is_under(path, parent).unwrap_or(false))
+    })
+}
+
 fn path_is_under(candidate: &str, parent: &str) -> Result<bool, String> {
     let candidate = validate_relative_path(candidate)?;
     let parent = validate_relative_path(parent)?;
@@ -2028,6 +2057,18 @@ async fn verify_installation(
             manifest.files.len() as u64,
             started,
         );
+        // Turned off in Settings: only a copy still on disk is an issue (the client would load it).
+        if opted_out(&manifest, &settings, &file.path) {
+            if root.join(validate_relative_path(&file.path)?).is_file() {
+                corrupt += 1;
+                issues.push(FileIssue {
+                    path: file.path.clone(),
+                    kind: "opted-out".to_string(),
+                    detail: "Turned off in Settings; repair removes it.".to_string(),
+                });
+            }
+            continue;
+        }
         // Downloaded by hand: reported apart, and it doesn't make the client out of date (repair can't fix it).
         if let Some(url) = &file.manual_url {
             if !file_matches(&root, file, &mut cache).await? {
@@ -2286,7 +2327,18 @@ async fn repair_installation(
     }
 
     let mut manual_files = Vec::new();
+    let mut removed = 0;
     for (index, file) in manifest.files.iter().enumerate() {
+        if opted_out(&manifest, &settings, &file.path) {
+            let destination = root.join(validate_relative_path(&file.path)?);
+            if destination.is_file() {
+                tokio::fs::remove_file(&destination)
+                    .await
+                    .map_err(|error| format!("Could not remove turned-off {}: {error}", file.path))?;
+                removed += 1;
+            }
+            continue;
+        }
         if !file_matches(&root, file, &mut cache).await? {
             match &file.manual_url {
                 Some(url) => manual_files.push(ManualDownload {
@@ -2339,7 +2391,7 @@ async fn repair_installation(
         }
     }
 
-    let mut repaired = stale.len();
+    let mut repaired = stale.len() + removed;
     let skipped = total.saturating_sub(repair_indexes.len() + manual_files.len());
     let started = Instant::now();
     let mut completed_bytes = 0_u64;
@@ -2606,6 +2658,15 @@ async fn remove_addon(
         version: None,
         action: "removed".to_string(),
     })
+}
+
+/// The patches the channel's manifest lists, for Settings. Empty when no manifest is set or it lists none.
+#[tauri::command]
+async fn fetch_patches(settings: LauncherSettings) -> Result<Vec<ManifestPatch>, String> {
+    if settings.manifest_source.trim().is_empty() {
+        return Ok(Vec::new());
+    }
+    Ok(load_manifest(&settings.manifest_source).await?.0.patches)
 }
 
 /// The realms the channel's manifest offers, for the Home page's realm dropdown. Empty when no manifest is set
@@ -3235,6 +3296,7 @@ fn main() {
             remove_addon,
             check_realm,
             fetch_realms,
+            fetch_patches,
             fetch_news,
             fetch_server_status,
             fetch_social_snapshot,
@@ -3293,6 +3355,26 @@ mod tests {
         .unwrap();
         assert_eq!(manifest.realms.len(), 2);
         assert_eq!(manifest.realms[1].description.as_deref(), Some("PTR realm"));
+    }
+
+    #[test]
+    fn opted_out_only_matches_skipped_optional_patches() {
+        let manifest: PatchManifest = serde_json::from_value(serde_json::json!({
+            "version": "1",
+            "files": [],
+            "patches": [
+                { "id": "ocean", "title": "Ocean", "paths": ["Data/patch-OAOcean.MPQ"], "optional": true },
+                { "id": "maps", "title": "Maps", "paths": ["Data/patch-OAMaps.MPQ"] }
+            ]
+        }))
+        .unwrap();
+        let mut settings = LauncherSettings::default();
+        settings.skipped_patches = vec!["ocean".to_string(), "maps".to_string()];
+        assert!(opted_out(&manifest, &settings, "Data/patch-OAOcean.MPQ"));
+        assert!(!opted_out(&manifest, &settings, "Data/patch-OAMaps.MPQ"));
+        assert!(!opted_out(&manifest, &settings, "Data/patch-A.MPQ/x.blp"));
+        settings.skipped_patches.clear();
+        assert!(!opted_out(&manifest, &settings, "Data/patch-OAOcean.MPQ"));
     }
 
     #[test]

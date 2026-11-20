@@ -27,7 +27,8 @@ const DEFAULT_SETTINGS = {
   clearCache: true,
   closeAction: 'ask',
   playAction: 'minimize',
-  wineCommand: ''
+  wineCommand: '',
+  skippedPatches: []
 };
 
 const appState = {
@@ -1905,9 +1906,55 @@ function populateSettingsForm() {
   $('#wineSettings').hidden = navigator.userAgent.includes('Windows');
   $('#wineCommandInput').value = appState.settings.wineCommand || '';
   populateLoginForm();
+  renderPatchChoices();
   if (appState.runtimeInfo?.settingsPath) {
     $('#settingsLocation').textContent = `Settings: ${appState.runtimeInfo.settingsPath}`;
   }
+}
+
+// The manifest's patches as checkboxes; required ones stay checked and disabled.
+async function renderPatchChoices() {
+  const block = $('#patchChoicesBlock');
+  const list = $('#patchChoices');
+  let patches = [];
+  if (desktopAvailable() && appState.settings.manifestSource) {
+    try {
+      patches = (await invokeTauri('fetch_patches', { settings: appState.settings })) || [];
+    } catch (error) {
+      console.warn('Could not load the patch list', error);
+    }
+  }
+  const skipped = new Set(appState.settings.skippedPatches || []);
+  list.replaceChildren(...patches.map((patch) => {
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.dataset.patchId = patch.id;
+    box.checked = !patch.optional || !skipped.has(patch.id);
+    box.disabled = !patch.optional;
+    const text = document.createElement('span');
+    const title = document.createElement('strong');
+    title.textContent = patch.optional ? patch.title : `${patch.title} (required)`;
+    text.append(title);
+    if (patch.description) {
+      const detail = document.createElement('small');
+      detail.textContent = patch.description;
+      text.append(detail);
+    }
+    label.append(box, text);
+    return label;
+  }));
+  list.dataset.loaded = 'true';
+  block.hidden = patches.length === 0;
+}
+
+// Keeps the saved choice when the list could not be loaded.
+function readSkippedPatches() {
+  const list = $('#patchChoices');
+  if (list.dataset.loaded !== 'true') return appState.settings.skippedPatches || [];
+  return [...list.querySelectorAll('input[data-patch-id]')]
+    .filter((box) => !box.disabled && !box.checked)
+    .map((box) => box.dataset.patchId);
 }
 
 function updatePlayState() {
@@ -2077,7 +2124,8 @@ $('#saveSettingsButton').addEventListener('click', async () => {
     minimizeOnPlay: false,
     closeAction: closeActionSelect.value,
     playAction: playActionSelect.value,
-    wineCommand: $('#wineCommandInput').value.trim()
+    wineCommand: $('#wineCommandInput').value.trim(),
+    skippedPatches: readSkippedPatches()
   };
 
   try {

@@ -289,6 +289,10 @@ def main():
         if relative in manual:
             entry["manualUrl"] = manual[relative]
         files.append(entry)
+    patches = config.get("patches", [])
+    for patch in patches:
+        if not any(p == path or p.startswith(path.rstrip("/") + "/") for path in patch["paths"] for p in entries):
+            sys.exit(f"patch {patch['id']} names no published file")
     write_json(stage / "manifest.json", {
         "schemaVersion": 2,
         "channel": config.get("channel", "live"),
@@ -298,6 +302,8 @@ def main():
         "prune": config.get("prune", []),
         # Realms for the launcher's realm dropdown: [{"name": "War", "description": "..."}].
         "realms": config.get("realms", []),
+        # Patches listed in Settings: [{"id", "title", "description", "paths": [...], "optional": bool}].
+        "patches": patches,
     })
 
     site = stage / "site"

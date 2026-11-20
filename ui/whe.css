@@ -32,3 +32,17 @@ label:has(#discordPresenceInput) {
 .whe-manual-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 .whe-manual-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .whe-manual-list .whe-manual-size { color: #a8afb9; margin-left: 8px; }
+
+.whe-patch-choices label {
+  align-items: flex-start;
+}
+
+.whe-patch-choices span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.whe-patch-choices small {
+  opacity: 0.75;
+}
