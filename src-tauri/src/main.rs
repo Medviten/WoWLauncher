@@ -1239,6 +1239,33 @@ fn patch_bundle_source(
     )
 }
 
+/// Renames files of the manifest's remove list to the missing manifest file they are byte-identical to, so renaming
+/// a patch doesn't make players download it again. Returns how many were renamed.
+async fn adopt_renamed_files(root: &Path, manifest: &PatchManifest, settings: &LauncherSettings) -> Result<usize, String> {
+    let mut adopted = 0;
+    for file in &manifest.files {
+        let Some(size) = file.size else { continue };
+        let destination = root.join(validate_relative_path(&file.path)?);
+        if destination.exists() || opted_out(manifest, settings, &file.path) {
+            continue;
+        }
+        for old in &manifest.remove {
+            let source = root.join(validate_relative_path(old)?);
+            let same_size = fs::metadata(&source).map(|meta| meta.is_file() && meta.len() == size).unwrap_or(false);
+            if !same_size || !sha256_file(&source).await?.eq_ignore_ascii_case(file.sha256.trim()) {
+                continue;
+            }
+            if let Some(parent) = destination.parent() {
+                fs::create_dir_all(parent).map_err(|error| format!("Could not create {}: {error}", parent.display()))?;
+            }
+            fs::rename(&source, &destination).map_err(|error| format!("Could not rename {old} to {}: {error}", file.path))?;
+            adopted += 1;
+            break;
+        }
+    }
+    Ok(adopted)
+}
+
 /// Whether the player turned off the optional patch this manifest path belongs to.
 fn opted_out(manifest: &PatchManifest, settings: &LauncherSettings, path: &str) -> bool {
     manifest.patches.iter().any(|patch| {
@@ -2332,6 +2359,7 @@ async fn repair_installation(
     let mut cache = load_hash_cache();
     let mut repair_indexes = Vec::new();
     move_files_blocking_folders(&root, &manifest)?;
+    let adopted = adopt_renamed_files(&root, &manifest, &settings).await?;
     let stale = stale_files(&root, &manifest)?;
     for path in &stale {
         tokio::fs::remove_file(root.join(validate_relative_path(path)?))
@@ -2404,7 +2432,7 @@ async fn repair_installation(
         }
     }
 
-    let mut repaired = stale.len() + removed;
+    let mut repaired = stale.len() + removed + adopted;
     let skipped = total.saturating_sub(repair_indexes.len() + manual_files.len());
     let started = Instant::now();
     let mut completed_bytes = 0_u64;
@@ -3384,6 +3412,30 @@ mod tests {
             serde_json::from_value(serde_json::json!({ "version": "1", "files": [], "remove": ["WowClient64.exe"] }))
                 .unwrap();
         assert!(stale_files(dir.path(), &outside).is_err());
+    }
+
+    #[tokio::test]
+    async fn adopt_renamed_files_renames_identical_old_files() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir_all(dir.path().join("Data")).unwrap();
+        fs::write(dir.path().join("Data/patch-OAMaps.MPQ"), b"maps").unwrap();
+        fs::write(dir.path().join("Data/patch-OAMusic.MPQ"), b"different").unwrap();
+        let maps = sha256_file(&dir.path().join("Data/patch-OAMaps.MPQ")).await.unwrap();
+        let manifest: PatchManifest = serde_json::from_value(serde_json::json!({
+            "version": "1",
+            "files": [
+                { "path": "Data/patch-OA-maps.MPQ", "sha256": maps, "size": 4 },
+                { "path": "Data/patch-OA-music.MPQ", "sha256": maps, "size": 4 }
+            ],
+            "remove": ["Data/patch-OAMaps.MPQ", "Data/patch-OAMusic.MPQ"]
+        }))
+        .unwrap();
+        let settings = LauncherSettings::default();
+        assert_eq!(adopt_renamed_files(dir.path(), &manifest, &settings).await.unwrap(), 1);
+        assert!(dir.path().join("Data/patch-OA-maps.MPQ").is_file());
+        assert!(!dir.path().join("Data/patch-OAMaps.MPQ").exists());
+        assert!(dir.path().join("Data/patch-OAMusic.MPQ").is_file());
+        assert!(!dir.path().join("Data/patch-OA-music.MPQ").exists());
     }
 
     #[test]

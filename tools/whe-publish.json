@@ -93,7 +93,11 @@
   ],
   "remove": [
     "Data/patch-4.MPQ",
-    "Data/PATCH-M.MPQ"
+    "Data/PATCH-M.MPQ",
+    "Data/patch-OAMaps.MPQ",
+    "Data/patch-OAOcean.MPQ",
+    "Data/patch-OAMusic.MPQ",
+    "Data/Patch-5.mpq"
   ],
   "patches": [
     {
@@ -153,7 +157,7 @@
       "title": "Open Azeroth maps",
       "description": "Open Azeroth's terrain and buildings (v41). War's world needs it.",
       "paths": [
-        "Data/patch-OAMaps.MPQ"
+        "Data/patch-OA-maps.MPQ"
       ]
     },
     {
@@ -162,7 +166,7 @@
       "optional": true,
       "description": "Fills the empty ocean around Eastern Kingdoms and Kalimdor. Looks only.",
       "paths": [
-        "Data/patch-OAOcean.MPQ"
+        "Data/patch-OA-ocean.MPQ"
       ]
     },
     {
@@ -171,7 +175,7 @@
       "optional": true,
       "description": "Music for Open Azeroth's new zones. Without it they play stock music or none.",
       "paths": [
-        "Data/patch-OAMusic.MPQ"
+        "Data/patch-OA-music.MPQ"
       ]
     },
     {
@@ -181,7 +185,7 @@
       "description": "Only needed to go to the Wandering Isle or Pandaria (256-bit realm).",
       "paths": [
         "Data/patch-MoP.MPQ",
-        "Data/Patch-5.mpq"
+        "Data/patch-MoP-Pandaria.MPQ"
       ]
     },
     {
