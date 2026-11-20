@@ -322,6 +322,18 @@ struct PatchFile {
     /// MPQs, which testers' own clients may hold in a different but equally valid form.
     #[serde(default)]
     if_missing: bool,
+    /// Too big to download through the launcher: the player downloads it from this page and puts it at `path`.
+    /// Repair never downloads it; verify reports it as "manual" until it is there.
+    #[serde(default)]
+    manual_url: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ManualDownload {
+    path: String,
+    url: String,
+    size: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -355,6 +367,8 @@ struct RepairResult {
     skipped_files: usize,
     total_files: usize,
     client_installed: bool,
+    /// Files the player still has to download by hand (manualUrl), not counted as repaired or skipped.
+    manual_files: Vec<ManualDownload>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -2014,6 +2028,17 @@ async fn verify_installation(
             manifest.files.len() as u64,
             started,
         );
+        // Downloaded by hand: reported apart, and it doesn't make the client out of date (repair can't fix it).
+        if let Some(url) = &file.manual_url {
+            if !file_matches(&root, file, &mut cache).await? {
+                issues.push(FileIssue {
+                    path: file.path.clone(),
+                    kind: "manual".to_string(),
+                    detail: url.clone(),
+                });
+            }
+            continue;
+        }
         let relative = validate_relative_path(&file.path)?;
         let destination = root.join(relative);
         if !destination.is_file() {
@@ -2260,9 +2285,17 @@ async fn repair_installation(
             .map_err(|error| format!("Could not remove old file {path}: {error}"))?;
     }
 
+    let mut manual_files = Vec::new();
     for (index, file) in manifest.files.iter().enumerate() {
         if !file_matches(&root, file, &mut cache).await? {
-            repair_indexes.push(index);
+            match &file.manual_url {
+                Some(url) => manual_files.push(ManualDownload {
+                    path: file.path.clone(),
+                    url: url.clone(),
+                    size: file.size,
+                }),
+                None => repair_indexes.push(index),
+            }
         }
     }
 
@@ -2307,7 +2340,7 @@ async fn repair_installation(
     }
 
     let mut repaired = stale.len();
-    let skipped = total.saturating_sub(repair_indexes.len());
+    let skipped = total.saturating_sub(repair_indexes.len() + manual_files.len());
     let started = Instant::now();
     let mut completed_bytes = 0_u64;
     let (parallel_indexes, sequential_indexes): (Vec<usize>, Vec<usize>) = remaining_indexes
@@ -2432,6 +2465,7 @@ async fn repair_installation(
         skipped_files: skipped,
         total_files: total,
         client_installed: root.join("WowClient64.exe").is_file(),
+        manual_files,
     })
 }
 
@@ -2881,7 +2915,7 @@ fn pick_upload(kind: String) -> Result<Option<PickedFile>, String> {
 }
 #[tauri::command]
 fn open_client_subfolder(settings: LauncherSettings, folder: String) -> Result<(), String> {
-    let allowed = ["Logs", "Screenshots", "Interface\\AddOns", "WTF"];
+    let allowed = ["Logs", "Screenshots", "Interface\\AddOns", "WTF", "Data"];
     if !allowed.iter().any(|candidate| candidate.eq_ignore_ascii_case(folder.trim())) {
         return Err("That client folder is not exposed through Launcher Tools.".to_string());
     }

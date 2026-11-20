@@ -54,6 +54,7 @@ python tools/whe_publish.py             # build and upload
 - `exclude` leaves out `Data/Retail/Cache`, which the client writes to and downloads from Blizzard's CDN when needed.
 - `loose` keeps `DBFilesClient` as individual files, so DBC changes stay small downloads.
 - `ifMissing` marks the stock MPQs. They are downloaded only when a tester has no file of that name, so a tester's own 3.3.5 client keeps its standard archives instead of getting the squished ones. A half-installed standard client (some stock MPQs missing) is not repaired by this; point the launcher at an empty folder instead.
+- `manual` maps big files to a download page, e.g. `{"Data/patch-3.mpq": "https://..."}`. They are not uploaded; the launcher lists them with Download buttons, and players save them into `Data` by hand. The launcher still checks them (size and hash, or only presence when the file is also `ifMissing`). A key that names no published file stops the publish.
 - `prune` lists folders the launcher owns. Files there that leave the manifest are **deleted** from testers' clients, so stale overrides cannot linger. Only folders under `Data/` are accepted.
 - Old loose files stay on the server until you delete them. They do nothing, because only the manifest counts.
 
@@ -126,3 +127,4 @@ If the download is very slow, have them run `tailscale ping gai1gai1`. "via DERP
 - Community, friends, armory, database, stats and the account page are hidden by `ui/whe.css`, because they need Esteria's closed-source social service or `mod-launcher-api`. Their code is still there, which keeps upstream merges simple.
 - Manifests gain a `prune` list (`stale_files` in `main.rs`).
 - Manifest files can carry `ifMissing`: present files are kept without a hash check (`file_matches` in `main.rs`).
+- Manifest files can carry `manualUrl`: repair never downloads them, verify reports them as `manual` without marking the client out of date, and Play opens the download list (`showManualDownloads` in `ui/whe.js`) until they are there.

@@ -808,6 +808,23 @@
     </section>
   </div>
 
+  <div class="settings-backdrop" id="manualBackdrop" hidden>
+    <section class="settings-dialog social-dialog choice-dialog" role="dialog" aria-modal="true" aria-labelledby="manualDialogTitle">
+      <div class="dialog-header">
+        <h2 id="manualDialogTitle">Download these files yourself</h2>
+      </div>
+      <div class="dialog-body">
+        <p class="choice-copy">These files are too big to download through the launcher. Download each one, then put it in your client's Data folder under the name shown, and press Check again.</p>
+        <ul class="whe-manual-list" id="manualList"></ul>
+      </div>
+      <div class="dialog-actions">
+        <button class="dialog-secondary" id="manualOpenDataButton" type="button">Open Data folder</button>
+        <button class="dialog-secondary" id="manualCheckButton" type="button">Check again</button>
+        <button class="dialog-secondary" id="manualCloseButton" type="button">Close</button>
+      </div>
+    </section>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="./app.js"></script>
   <script src="./game.js"></script>

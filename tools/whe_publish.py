@@ -276,11 +276,18 @@ def main():
 
     files = []
     if_missing = config.get("ifMissing", [])
+    # Files too big for the launcher: players download them from these pages by hand. Not uploaded.
+    manual = config.get("manual", {})
+    unknown = [path for path in manual if path not in entries]
+    if unknown:
+        sys.exit(f"manual names files that aren't published: {', '.join(unknown)}")
     for relative in sorted(entries):
         entry = dict(entries[relative])
         entry["url"] = urllib.parse.quote(relative)
         if matches(relative, if_missing):
             entry["ifMissing"] = True
+        if relative in manual:
+            entry["manualUrl"] = manual[relative]
         files.append(entry)
     write_json(stage / "manifest.json", {
         "schemaVersion": 2,
@@ -304,7 +311,7 @@ def main():
         return
 
     extra_names = set(config.get("extras", {}))
-    upload(config, client, stage, [p for p in loose if p not in extra_names], extras_dir)
+    upload(config, client, stage, [p for p in loose if p not in extra_names and p not in manual], extras_dir)
     print(f"Published {args.version}.")
 
 

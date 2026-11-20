@@ -27,3 +27,8 @@ label:has(#discordPresenceInput) {
 
 /* Replaces upstream's sign-in background, which carries Esteria's logo. */
 .auth-art { background: linear-gradient(rgba(10, 12, 16, .35), rgba(10, 12, 16, .75)), url("./assets/hero-world.svg") center / cover no-repeat !important; }
+
+/* Files the player downloads by hand (manifest manualUrl). */
+.whe-manual-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.whe-manual-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.whe-manual-list .whe-manual-size { color: #a8afb9; margin-left: 8px; }

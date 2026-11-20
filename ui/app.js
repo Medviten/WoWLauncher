@@ -34,6 +34,7 @@ const appState = {
   settings: { ...DEFAULT_SETTINGS },
   verification: null,
   needsRepair: false,
+  manualFiles: [],
   clientInstalled: false,
   gameRunning: false,
   updateRunning: false,
@@ -2157,6 +2158,9 @@ async function verifyInstallation({ silent = false } = {}) {
     appState.verification = result;
     appState.clientInstalled = Boolean(result.clientInstalled);
     appState.needsRepair = !result.upToDate;
+    appState.manualFiles = (result.issues || [])
+      .filter((issue) => issue.kind === 'manual')
+      .map((issue) => ({ path: issue.path, url: issue.detail }));
 
     if (!result.manifestConfigured) {
       if (result.clientInstalled) {
@@ -2166,6 +2170,10 @@ async function verifyInstallation({ silent = false } = {}) {
         setUpdateStatus('Client not installed');
         if (!silent) showToast('Configure a client manifest so the launcher can install WHE.');
       }
+    } else if (result.upToDate && appState.manualFiles.length) {
+      const count = appState.manualFiles.length;
+      setUpdateStatus(`${count} big file${count === 1 ? '' : 's'} to download yourself`);
+      if (!silent) showManualDownloads();
     } else if (result.upToDate) {
       setUpdateStatus(`Up to date · ${result.manifestVersion || 'verified'}`);
       if (!silent) showToast(`Verified ${result.checkedFiles} files. WHE is up to date.`);
@@ -2247,7 +2255,9 @@ async function repairInstallation() {
     }
     appState.clientInstalled = Boolean(result.clientInstalled);
     appState.needsRepair = !appState.clientInstalled;
+    appState.manualFiles = result.manualFiles || [];
     setUpdateStatus(`Updated · ${result.manifestVersion}`);
+    if (appState.manualFiles.length) showManualDownloads();
     await installRequiredAddons({ silent: true });
     await autoUpdateManagedAddons({ silent: true });
     showToast(`${appState.clientInstalled ? 'Client ready.' : 'Update complete.'} Downloaded ${result.repairedFiles} file${result.repairedFiles === 1 ? '' : 's'}.`, 4200);
@@ -2352,6 +2362,10 @@ playButton.addEventListener('click', async () => {
 
   await syncIfStale();
   if (appState.updateRunning || appState.needsRepair) return;
+  if (appState.manualFiles.length) {
+    showManualDownloads();
+    return;
+  }
 
   const remembered = rememberedPlayAction();
   if (remembered === 'ask') {

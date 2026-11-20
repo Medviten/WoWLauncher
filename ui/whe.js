@@ -110,3 +110,38 @@ async function saveLoginFromSettings(nextSettings) {
   }
   nextSettings.autoLogin = $('#autoLoginInput').checked;
 }
+
+// Files too big for the launcher (manifest manualUrl): links to download them by hand.
+function showManualDownloads() {
+  const list = $('#manualList');
+  list.replaceChildren(...appState.manualFiles.map((file) => {
+    const item = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = file.path.replace(/^Data[\/]/, '');
+    if (file.size) {
+      const size = document.createElement('span');
+      size.className = 'whe-manual-size';
+      size.textContent = formatBytes(file.size);
+      name.append(size);
+    }
+    const link = document.createElement('button');
+    link.className = 'dialog-secondary';
+    link.type = 'button';
+    link.textContent = 'Download';
+    link.addEventListener('click', () => openExternal(file.url));
+    item.append(name, link);
+    return item;
+  }));
+  $('#manualBackdrop').hidden = false;
+}
+
+$('#manualCloseButton').addEventListener('click', () => { $('#manualBackdrop').hidden = true; });
+$('#manualOpenDataButton').addEventListener('click', () => {
+  invokeTauri('open_client_subfolder', { settings: appState.settings, folder: 'Data' })
+    .catch((error) => showToast(String(error), 5200));
+});
+$('#manualCheckButton').addEventListener('click', async () => {
+  await verifyInstallation();
+  if (!appState.manualFiles.length) $('#manualBackdrop').hidden = true;
+  else showManualDownloads();
+});
