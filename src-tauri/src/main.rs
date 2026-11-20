@@ -289,6 +289,10 @@ struct PatchManifest {
     /// Folders under Data/ the manifest fully owns; anything else in them is deleted on repair.
     #[serde(default)]
     prune: Vec<String>,
+    /// Files under Data/ that earlier releases installed and this one replaces (e.g. a renamed patch). Repair
+    /// deletes them, since the client would still load them.
+    #[serde(default)]
+    remove: Vec<String>,
     /// Realms players can pick on the Home page; Play writes the choice into realmName, which also picks
     /// the realm-tagged patches (patch-A.<realm>.MPQ) the client loads.
     #[serde(default)]
@@ -938,6 +942,15 @@ fn stale_files(root: &Path, manifest: &PatchManifest) -> Result<Vec<String>, Str
                     }
                 }
             }
+        }
+    }
+    for path in &manifest.remove {
+        let relative = validate_relative_path(path)?;
+        if !relative.components().next().is_some_and(|part| part.as_os_str().eq_ignore_ascii_case("Data")) {
+            return Err(format!("Refusing to remove outside Data: {path}"));
+        }
+        if root.join(&relative).is_file() && !known.contains(&path.replace('\\', "/").to_ascii_lowercase()) {
+            stale.push(path.clone());
         }
     }
     stale.sort();
@@ -3355,6 +3368,22 @@ mod tests {
         .unwrap();
         assert_eq!(manifest.realms.len(), 2);
         assert_eq!(manifest.realms[1].description.as_deref(), Some("PTR realm"));
+    }
+
+    #[test]
+    fn stale_files_reports_removed_files_that_exist() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir_all(dir.path().join("Data")).unwrap();
+        fs::write(dir.path().join("Data/patch-4.MPQ"), b"x").unwrap();
+        let manifest: PatchManifest = serde_json::from_value(serde_json::json!({
+            "version": "1", "files": [], "remove": ["Data/patch-4.MPQ", "Data/PATCH-M.MPQ"]
+        }))
+        .unwrap();
+        assert_eq!(stale_files(dir.path(), &manifest).unwrap(), vec!["Data/patch-4.MPQ".to_string()]);
+        let outside: PatchManifest =
+            serde_json::from_value(serde_json::json!({ "version": "1", "files": [], "remove": ["WowClient64.exe"] }))
+                .unwrap();
+        assert!(stale_files(dir.path(), &outside).is_err());
     }
 
     #[test]

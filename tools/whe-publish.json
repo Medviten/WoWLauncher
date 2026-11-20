@@ -24,5 +24,23 @@
     "Data/common.MPQ", "Data/common-2.MPQ", "Data/expansion.MPQ", "Data/lichking.MPQ",
     "Data/patch.MPQ", "Data/patch-2.MPQ", "Data/patch-3.MPQ", "Data/enUS/*.MPQ"
   ],
-  "prune": ["Data/patch-A.MPQ", "Data/patch-B.MPQ", "Data/DBFilesClient", "Data/patch-A.war.MPQ"]
+  "prune": ["Data/patch-A.MPQ", "Data/patch-B.MPQ", "Data/DBFilesClient", "Data/patch-A.war.MPQ"],
+  "remove": ["Data/patch-4.MPQ", "Data/PATCH-M.MPQ"],
+  "patches": [
+    {
+      "id": "oa-maps", "title": "Open Azeroth maps",
+      "description": "Open Azeroth's terrain and buildings (v41). War's world needs it.",
+      "paths": ["Data/patch-OAMaps.MPQ"]
+    },
+    {
+      "id": "oa-ocean", "title": "Open Azeroth seas", "optional": true,
+      "description": "Fills the empty ocean around Eastern Kingdoms and Kalimdor. Looks only.",
+      "paths": ["Data/patch-OAOcean.MPQ"]
+    },
+    {
+      "id": "oa-music", "title": "Open Azeroth music", "optional": true,
+      "description": "Music for Open Azeroth's new zones. Without it they play stock music or none.",
+      "paths": ["Data/patch-OAMusic.MPQ"]
+    }
+  ]
 }

@@ -300,6 +300,8 @@ def main():
         "files": files,
         "bundles": bundles,
         "prune": config.get("prune", []),
+        # Files earlier releases installed under Data that this one replaces; the launcher deletes them.
+        "remove": config.get("remove", []),
         # Realms for the launcher's realm dropdown: [{"name": "War", "description": "..."}].
         "realms": config.get("realms", []),
         # Patches listed in Settings: [{"id", "title", "description", "paths": [...], "optional": bool}].
