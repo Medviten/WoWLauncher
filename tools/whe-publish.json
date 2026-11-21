@@ -129,7 +129,8 @@
     {
       "id": "retail",
       "title": "Retail race files",
-      "description": "Models and textures the retail-model races are drawn with.",
+      "optional": true,
+      "description": "Models and textures of the Mechagnome, Dracthyr, Haranir and Skyborne. Only needed on the 256-bit realm.",
       "paths": [
         "Data/Retail"
       ]
