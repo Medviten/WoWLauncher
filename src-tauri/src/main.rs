@@ -286,6 +286,10 @@ struct PatchManifest {
     files: Vec<PatchFile>,
     #[serde(default)]
     bundles: Vec<PatchBundle>,
+    /// Zips of some of one folder's files (`files`), for a flat folder too big for one bundle. They are installed file
+    /// by file instead of replacing the folder. A separate list, so older launchers ignore them and fetch the files.
+    #[serde(default)]
+    file_bundles: Vec<PatchBundle>,
     /// Folders under Data/ the manifest fully owns; anything else in them is deleted on repair.
     #[serde(default)]
     prune: Vec<String>,
@@ -331,6 +335,19 @@ struct PatchBundle {
     sha256: String,
     size: u64,
     url: String,
+    /// The member paths of a file bundle; empty for a folder bundle, which holds everything under `path`.
+    #[serde(default)]
+    files: Vec<String>,
+}
+
+impl PatchBundle {
+    fn holds(&self, path: &str) -> bool {
+        if self.files.is_empty() {
+            path_is_under(path, &self.path).unwrap_or(false)
+        } else {
+            self.files.iter().any(|file| file == path)
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1137,7 +1154,7 @@ async fn load_manifest(source: &str) -> Result<(PatchManifest, ResourceOrigin), 
             return Err(format!("Manifest has an invalid SHA-256 for {}.", file.path));
         }
     }
-    for bundle in &manifest.bundles {
+    for bundle in manifest.bundles.iter().chain(&manifest.file_bundles) {
         validate_relative_path(&bundle.path)?;
         validate_relative_path(&bundle.archive)?;
         if bundle.sha256.len() != 64 || !bundle.sha256.chars().all(|ch| ch.is_ascii_hexdigit()) {
@@ -1666,7 +1683,7 @@ async fn install_patch_bundle(
     let member_files: Vec<&PatchFile> = manifest
         .files
         .iter()
-        .filter(|file| path_is_under(&file.path, &bundle.path).unwrap_or(false))
+        .filter(|file| bundle.holds(&file.path))
         .collect();
     if member_files.is_empty() {
         return Err(format!("Bundle {} has no managed files beneath {}.", bundle.archive, bundle.path));
@@ -1697,42 +1714,61 @@ async fn install_patch_bundle(
     }
 
     let target_dir = root.join(&target_relative);
-    // Excluded files and player additions stay outside the bundle's managed selection.
-    let current_for_preserve = target_dir.clone();
-    let staged_for_preserve = extracted_root.clone();
-    tokio::task::spawn_blocking(move || {
-        preserve_unmanaged_bundle_files(&current_for_preserve, &staged_for_preserve)
-    })
-    .await
-    .map_err(|error| format!("Bundle preservation task failed: {error}"))??;
-    if let Some(parent) = target_dir.parent() {
-        tokio::fs::create_dir_all(parent)
-            .await
-            .map_err(|error| format!("Could not create bundle target parent: {error}"))?;
-    }
-    let backup_dir = launcher_dir.join("bundle-backups").join(format!("bundle-{bundle_position}"));
-    if backup_dir.exists() {
-        let _ = tokio::fs::remove_dir_all(&backup_dir).await;
-    }
-    if target_dir.exists() {
-        if let Some(parent) = backup_dir.parent() {
+    if !bundle.files.is_empty() {
+        // A file bundle: move just its files into place, the rest of the folder stays.
+        for file in &member_files {
+            let inside = validate_relative_path(&file.path)?
+                .strip_prefix(&target_relative)
+                .map_err(|_| format!("Bundle member is outside target path: {}", file.path))?
+                .to_path_buf();
+            let destination = target_dir.join(&inside);
+            if let Some(parent) = destination.parent() {
+                tokio::fs::create_dir_all(parent)
+                    .await
+                    .map_err(|error| format!("Could not create {}: {error}", parent.display()))?;
+            }
+            tokio::fs::rename(extracted_root.join(&inside), &destination)
+                .await
+                .map_err(|error| format!("Could not install {}: {error}", file.path))?;
+        }
+    } else {
+        // Excluded files and player additions stay outside the bundle's managed selection.
+        let current_for_preserve = target_dir.clone();
+        let staged_for_preserve = extracted_root.clone();
+        tokio::task::spawn_blocking(move || {
+            preserve_unmanaged_bundle_files(&current_for_preserve, &staged_for_preserve)
+        })
+        .await
+        .map_err(|error| format!("Bundle preservation task failed: {error}"))??;
+        if let Some(parent) = target_dir.parent() {
             tokio::fs::create_dir_all(parent)
                 .await
-                .map_err(|error| format!("Could not prepare bundle backup directory: {error}"))?;
+                .map_err(|error| format!("Could not create bundle target parent: {error}"))?;
         }
-        tokio::fs::rename(&target_dir, &backup_dir)
-            .await
-            .map_err(|error| format!("Could not back up {}: {error}", target_dir.display()))?;
-    }
-
-    if let Err(error) = tokio::fs::rename(&extracted_root, &target_dir).await {
-        let _ = tokio::fs::remove_dir_all(&target_dir).await;
+        let backup_dir = launcher_dir.join("bundle-backups").join(format!("bundle-{bundle_position}"));
         if backup_dir.exists() {
-            let _ = tokio::fs::rename(&backup_dir, &target_dir).await;
+            let _ = tokio::fs::remove_dir_all(&backup_dir).await;
         }
-        return Err(format!("Could not install bundle {}: {error}", bundle.archive));
+        if target_dir.exists() {
+            if let Some(parent) = backup_dir.parent() {
+                tokio::fs::create_dir_all(parent)
+                    .await
+                    .map_err(|error| format!("Could not prepare bundle backup directory: {error}"))?;
+            }
+            tokio::fs::rename(&target_dir, &backup_dir)
+                .await
+                .map_err(|error| format!("Could not back up {}: {error}", target_dir.display()))?;
+        }
+
+        if let Err(error) = tokio::fs::rename(&extracted_root, &target_dir).await {
+            let _ = tokio::fs::remove_dir_all(&target_dir).await;
+            if backup_dir.exists() {
+                let _ = tokio::fs::rename(&backup_dir, &target_dir).await;
+            }
+            return Err(format!("Could not install bundle {}: {error}", bundle.archive));
+        }
+        let _ = tokio::fs::remove_dir_all(&backup_dir).await;
     }
-    let _ = tokio::fs::remove_dir_all(&backup_dir).await;
     let _ = tokio::fs::remove_dir_all(&staging_dir).await;
     let _ = tokio::fs::remove_file(&archive_path).await;
 
@@ -2394,11 +2430,11 @@ async fn repair_installation(
 
     let mut bundled_indexes = HashSet::new();
     let mut active_bundles: Vec<&PatchBundle> = Vec::new();
-    for bundle in &manifest.bundles {
+    for bundle in manifest.bundles.iter().chain(&manifest.file_bundles) {
         let affected: Vec<usize> = repair_indexes
             .iter()
             .copied()
-            .filter(|index| path_is_under(&manifest.files[*index].path, &bundle.path).unwrap_or(false))
+            .filter(|index| bundle.holds(&manifest.files[*index].path))
             .collect();
         if !affected.is_empty() {
             bundled_indexes.extend(affected);
@@ -2450,7 +2486,7 @@ async fn repair_installation(
     for (bundle_position, bundle) in active_bundles.iter().enumerate() {
         let affected_count = repair_indexes
             .iter()
-            .filter(|index| path_is_under(&manifest.files[**index].path, &bundle.path).unwrap_or(false))
+            .filter(|index| bundle.holds(&manifest.files[**index].path))
             .count();
         install_patch_bundle(
             &app,

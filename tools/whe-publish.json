@@ -54,6 +54,7 @@
   "bundleRoots": [
     "Data/patch-WHE.MPQ",
     "Data/Retail/Pack",
+    "Data/Retail/ForeverPack",
     "Data/enUS",
     "Interface",
     "Data/patch-WHE.war.MPQ",

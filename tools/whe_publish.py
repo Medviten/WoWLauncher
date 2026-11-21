@@ -111,11 +111,28 @@ def hash_files(selected, cache_path):
     return entries
 
 
+def chunk_files(files, limit):
+    """Groups one folder's own files, sorted by name, into runs no larger than limit."""
+    # shortcut: a file added mid-run shifts every later chunk; fine while new files mostly sort last (retail FDIDs).
+    chunks, current, size = [], [], 0
+    for entry in sorted(files, key=lambda e: e["path"].lower()):
+        if current and size + entry["size"] > limit:
+            chunks.append(current)
+            current, size = [], 0
+        current.append(entry)
+        size += entry["size"]
+    return chunks + [current] if current else chunks
+
+
 def plan_bundles(entries, config):
-    """Splits bundle roots into folders no larger than bundleMaxMB, so one changed file stays a small download."""
+    """Splits bundle roots into folders no larger than bundleMaxMB, so one changed file stays a small download.
+    Returns (folder, members) pairs; members is None for a whole-folder bundle and a file list for a file bundle,
+    which holds part of the files directly in a folder too big for one bundle."""
     limit = config.get("bundleMaxMB", 150) * 1024 * 1024
     minimum = config.get("bundleMinFiles", 16)
     loose = [PurePosixPath(p.lower()) for p in config.get("loose", [])]
+    keep_loose = config.get("ifMissing", [])
+    manual = config.get("manual", {})
 
     def is_under(path, folder):
         return folder == path or folder in PurePosixPath(path).parents
@@ -127,16 +144,22 @@ def plan_bundles(entries, config):
         contains_loose = any(lowered in skip.parents for skip in loose)
         total = sum(entry["size"] for entry in members)
         if not contains_loose and len(members) >= minimum and total <= limit:
-            return [folder]
+            return [(folder, None)]
         if len(members) < minimum and not contains_loose:
             return []
         children = {}
+        own = []
         prefix_length = len(folder) + 1
         for entry in members:
             rest = entry["path"][prefix_length:]
             if "/" in rest:
                 children.setdefault(rest.split("/", 1)[0], []).append(entry)
+            elif not matches(entry["path"], keep_loose) and entry["path"] not in manual:
+                # ifMissing and manual files must stay single: a bundle would overwrite or carry them
+                own.append(entry)
         result = []
+        if len(own) >= minimum:
+            result.extend((folder, chunk) for chunk in chunk_files(own, limit) if len(chunk) > 1)
         for name, child_members in sorted(children.items()):
             result.extend(plan(f"{folder}/{name}", child_members))
         return result
@@ -229,18 +252,18 @@ def main():
     selected = select_files(client, config)
     print(f"Selected {len(selected)} files. Hashing...")
     entries = hash_files(selected, stage / "hash-cache.json")
-    folders = plan_bundles(entries, config)
-
-    members_by_folder = {
-        folder: [e for e in entries.values() if e["path"].lower().startswith(folder.lower() + "/")] for folder in folders
-    }
-    in_bundles = {e["path"] for members in members_by_folder.values() for e in members}
+    plans = [
+        (folder, members or [e for e in entries.values() if e["path"].lower().startswith(folder.lower() + "/")],
+         members is not None)
+        for folder, members in plan_bundles(entries, config)
+    ]
+    in_bundles = {e["path"] for _, members, _ in plans for e in members}
     loose = sorted(set(entries) - in_bundles)
     total = sum(e["size"] for e in entries.values())
     bundled = sum(entries[p]["size"] for p in in_bundles)
-    largest = max((sum(e["size"] for e in m) for m in members_by_folder.values()), default=0)
+    largest = max((sum(e["size"] for e in m) for _, m, _ in plans), default=0)
     print(f"Total {total / 2**30:.1f} GiB in {len(entries)} files.")
-    print(f"{len(folders)} bundles hold {len(in_bundles)} files ({bundled / 2**30:.1f} GiB, largest {largest / 2**20:.0f} MiB).")
+    print(f"{len(plans)} bundles hold {len(in_bundles)} files ({bundled / 2**30:.1f} GiB, largest {largest / 2**20:.0f} MiB).")
     print(f"{len(loose)} loose files ({(total - bundled) / 2**30:.1f} GiB).")
     if args.dry_run:
         return
@@ -252,15 +275,21 @@ def main():
     print("Building bundles...")
     with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as pool:
         built = list(pool.map(
-            lambda folder: build_bundle(folder, members_by_folder[folder], selected, bundle_dir, known), folders))
+            lambda plan: build_bundle(plan[0], plan[1], selected, bundle_dir, known), plans))
     bundles = []
+    file_bundles = []
     keep = {}
-    for folder, name, record in built:
+    for (folder, name, record), (_, members, by_file) in zip(built, plans):
         keep[name] = record
-        bundles.append({
+        bundle = {
             "path": folder, "archive": f".bundles/{name}", "sha256": record["sha256"],
             "size": record["size"], "url": f".bundles/{name}",
-        })
+        }
+        if by_file:
+            bundle["files"] = sorted(m["path"] for m in members)
+            file_bundles.append(bundle)
+        else:
+            bundles.append(bundle)
     for path in bundle_dir.iterdir():
         if path.name not in keep:
             path.unlink()
@@ -299,6 +328,7 @@ def main():
         "version": args.version,
         "files": files,
         "bundles": bundles,
+        "fileBundles": file_bundles,
         "prune": config.get("prune", []),
         # Files earlier releases installed under Data that this one replaces; the launcher deletes them.
         "remove": config.get("remove", []),
