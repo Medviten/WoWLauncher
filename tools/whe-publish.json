@@ -149,7 +149,7 @@
       "id": "whe-cinematics",
       "title": "WHE cinematics",
       "optional": true,
-      "description": "The Goblin intro movie and the MoP faction intros.",
+      "description": "The Goblin and Worgen movies and the MoP faction intros.",
       "paths": [
         "Data/patch-WHE-cinematics.MPQ"
       ]
