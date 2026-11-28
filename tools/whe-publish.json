@@ -33,8 +33,7 @@
     "Data/patch-WHE.peace.MPQ",
     "Data/patch-WHE.256-bit.MPQ",
     "Data/patch-MoP.MPQ",
-    "Data/patch-ER.MPQ",
-    "Data/patch-OA-maps-fill.MPQ"
+    "Data/patch-ER.MPQ"
   ],
   "exclude": [
     "*.before-*",
@@ -91,8 +90,7 @@
     "Data/patch-WHE.peace.MPQ",
     "Data/patch-WHE.256-bit.MPQ",
     "Data/patch-MoP.MPQ",
-    "Data/patch-ER.MPQ",
-    "Data/patch-OA-maps-fill.MPQ"
+    "Data/patch-ER.MPQ"
   ],
   "remove": [
     "Data/patch-4.MPQ",
@@ -161,8 +159,7 @@
       "title": "Open Azeroth maps",
       "description": "Open Azeroth's terrain and buildings (v41). War's world needs it.",
       "paths": [
-        "Data/patch-OA-maps.MPQ",
-        "Data/patch-OA-maps-fill.MPQ"
+        "Data/patch-OA-maps.MPQ"
       ]
     },
     {
