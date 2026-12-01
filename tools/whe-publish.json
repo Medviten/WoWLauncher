@@ -81,10 +81,6 @@
     "Data/enUS/*.MPQ"
   ],
   "prune": [
-    "Data/patch-A.MPQ",
-    "Data/patch-B.MPQ",
-    "Data/DBFilesClient",
-    "Data/patch-A.war.MPQ",
     "Data/patch-WHE.MPQ",
     "Data/patch-WHE.war.MPQ",
     "Data/patch-WHE.peace.MPQ",
@@ -93,12 +89,9 @@
     "Data/patch-ER.MPQ"
   ],
   "remove": [
-    "Data/patch-4.MPQ",
-    "Data/PATCH-M.MPQ",
     "Data/patch-OAMaps.MPQ",
     "Data/patch-OAOcean.MPQ",
-    "Data/patch-OAMusic.MPQ",
-    "Data/Patch-5.mpq"
+    "Data/patch-OAMusic.MPQ"
   ],
   "patches": [
     {
