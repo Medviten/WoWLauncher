@@ -76,6 +76,9 @@
             <button type="button" id="addonsNavButton">
               <span class="link-icon">◇</span><span>Add-ons</span>
             </button>
+            <button type="button" id="patchesNavButton">
+              <span class="link-icon">▤</span><span>Patches</span>
+            </button>
             <button type="button" id="linksNavButton">
               <span class="link-icon">▣</span><span>Community</span>
             </button>
@@ -106,6 +109,11 @@
             <label class="field-label" for="realmSelect">Realm</label>
             <select class="version-select" id="realmSelect"></select>
           </div>
+
+          <label class="whe-patch-switch" id="patchSwitchRow" hidden>
+            <input type="checkbox" id="patchSwitchInput" />
+            <span id="patchSwitchLabel"></span>
+          </label>
 
           <div class="launcher-update-banner" id="launcherUpdateBanner" hidden>
             <span id="launcherUpdateText">Launcher update available</span>
@@ -169,6 +177,24 @@
             <div class="addons-body">
               <div class="addons-list" id="addonsList"></div>
               <div class="addon-detail" id="addonDetail" hidden></div>
+            </div>
+          </section>
+
+          <section class="addons-section" id="patchesSection" hidden>
+            <div class="addons-toolbar">
+              <div>
+                <h2>Patches</h2>
+                <p>Pick a patch to read about it and turn it on. Turned-on patches download at once; turned-off ones are removed.</p>
+              </div>
+              <div class="addons-toolbar-actions">
+                <button type="button" id="enableAllPatchesButton">Enable every patch</button>
+                <button type="button" id="closePatchesButton">Back</button>
+              </div>
+            </div>
+            <div class="addons-empty" id="patchesEmpty">Loading patches…</div>
+            <div class="addons-body">
+              <div class="addons-list" id="patchesList"></div>
+              <div class="addon-detail" id="patchDetail" hidden></div>
             </div>
           </section>
 
@@ -588,11 +614,6 @@
         </div>
         <p>The password is encrypted for your Windows account and stored only on this PC.</p>
 
-        <div id="patchChoicesBlock" hidden>
-          <label>Patches</label>
-          <div class="settings-options whe-patch-choices" id="patchChoices"></div>
-          <p>Required patches can't be turned off. Turned-off patches are removed at the next update, and turned-on ones are downloaded.</p>
-        </div>
 
         <details class="whe-advanced">
         <summary>Advanced</summary>

@@ -271,6 +271,9 @@ button { color: inherit; }
 .addon-actions button.primary { min-width: 180px; height: 44px; font-size: 15px; font-weight: 700; border-color: #8b6331; background: #906731; color: #fff7ea; }
 .addon-actions button:disabled { opacity: .55; cursor: default; }
 .addon-auto { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: #aeb6bf; font-size: 12px; cursor: pointer; }
+.addons-list .patch-divider { margin: 10px 12px 6px; border-top: 1px solid #2d333b; }
+.whe-patch-switch { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; color: #c9ced5; font-size: 12px; cursor: pointer; }
+.whe-patch-switch[hidden] { display: none; }
 .addon-changelog { margin: 22px 0 0; padding: 12px; max-width: 560px; border: 1px solid #2d333b; border-radius: 3px; background: #1c2128; color: #8d97a3; font-size: 11px; white-space: pre-wrap; }
 .feed-item { width: 100%; min-height: 50px; border: 0; border-bottom: 1px solid #292e35; background: transparent; display: grid; grid-template-columns: 70px 1fr 22px; align-items: center; color: #bec5cd; text-align: left; cursor: pointer; }
 .feed-item:hover { background: #1d2228; }

@@ -32,6 +32,7 @@ async function syncIfStale() {
 }
 
 function startBackgroundSync() {
+  loadManifestPatches();
   setInterval(() => {
     if (!appState.settings.setupComplete || appState.updateRunning || appState.gameRunning || appState.downloadPaused) return;
     const wait = lastSyncFailed ? SYNC_RETRY_MS : SYNC_PERIODIC_MS;
@@ -71,7 +72,8 @@ async function completeSetup() {
   }
   try {
     if (account) await invokeTauri('save_game_login', { account, password });
-    const next = { ...appState.settings, gamePath, autoLogin: Boolean(account), setupComplete: true };
+    // A new install starts with only the required patches; the Patches page turns on the rest.
+    const next = { ...appState.settings, gamePath, autoLogin: Boolean(account), setupComplete: true, enabledPatches: appState.settings.enabledPatches ?? [] };
     appState.settings = (await invokeTauri('save_settings', { settings: next })) || next;
   } catch (failure) {
     error.textContent = String(failure);
@@ -144,4 +146,160 @@ $('#manualCheckButton').addEventListener('click', async () => {
   await verifyInstallation();
   if (!appState.manualFiles.length) $('#manualBackdrop').hidden = true;
   else showManualDownloads();
+});
+
+// Patches page: the manifest's patches, off until the player turns them on (required ones always on).
+// Switchable ones (the 2010 patch) stay out of "Enable every patch" and, once on, get a switch on Home.
+let manifestPatches = [];
+let selectedPatchId = '';
+let patchBusy = false;
+
+function patchIsOn(patch) {
+  if (!patch.optional) return true;
+  const enabled = appState.settings.enabledPatches;
+  return Array.isArray(enabled) ? enabled.includes(patch.id) : !(appState.settings.skippedPatches || []).includes(patch.id);
+}
+
+async function loadManifestPatches() {
+  if (!appState.settings.manifestSource) {
+    manifestPatches = [];
+  } else {
+    try {
+      manifestPatches = (await invokeTauri('fetch_patches', { settings: appState.settings })) || [];
+    } catch (error) {
+      console.warn('Could not load the patch list', error);
+    }
+  }
+  manifestPatches.sort((a, b) => Number(Boolean(b.switchable)) - Number(Boolean(a.switchable)));
+  renderPatches();
+  renderPatchSwitch();
+}
+
+function renderPatches() {
+  const list = $('#patchesList');
+  const detail = $('#patchDetail');
+  const empty = $('#patchesEmpty');
+  list.replaceChildren();
+  detail.replaceChildren();
+  detail.hidden = true;
+  empty.hidden = manifestPatches.length > 0;
+  if (!manifestPatches.length) {
+    empty.textContent = appState.settings.manifestSource ? 'This server lists no patches.' : 'No client manifest is set.';
+    return;
+  }
+  const selected = manifestPatches.find((patch) => patch.id === selectedPatchId) || manifestPatches[0];
+  selectedPatchId = selected.id;
+
+  manifestPatches.forEach((patch, index) => {
+    if (index > 0 && manifestPatches[index - 1].switchable && !patch.switchable) {
+      const divider = document.createElement('div');
+      divider.className = 'patch-divider';
+      list.append(divider);
+    }
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'addon-row';
+    row.classList.toggle('is-selected', patch === selected);
+    const title = document.createElement('strong');
+    title.textContent = patch.title;
+    const state = document.createElement('span');
+    state.className = `addon-state${patchIsOn(patch) ? ' is-installed' : ''}`;
+    state.textContent = !patch.optional ? 'Required' : patchIsOn(patch) ? 'On' : 'Off';
+    row.append(title, state);
+    row.addEventListener('click', () => {
+      selectedPatchId = patch.id;
+      renderPatches();
+    });
+    list.append(row);
+  });
+
+  detail.hidden = false;
+  const heading = document.createElement('h3');
+  heading.textContent = selected.title;
+  const meta = document.createElement('div');
+  meta.className = 'addon-meta';
+  meta.textContent = !selected.optional ? 'Required' : patchIsOn(selected) ? 'On' : 'Off';
+  const description = document.createElement('p');
+  description.textContent = selected.description || 'No description.';
+  detail.append(heading, meta, description);
+  if (selected.switchable) {
+    const note = document.createElement('p');
+    note.textContent = 'Not part of "Enable every patch". Once it is on, a switch on Home loads it or sets it aside in Data\\tmpstore, without downloading it again.';
+    detail.append(note);
+  }
+  const actions = document.createElement('div');
+  actions.className = 'addon-actions';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'primary';
+  button.textContent = !selected.optional ? 'Required' : patchIsOn(selected) ? 'Turn off' : 'Turn on';
+  button.disabled = !selected.optional || patchBusy || !appState.settings.gamePath;
+  button.addEventListener('click', () => {
+    const on = manifestPatches.filter((patch) => patch.optional && patchIsOn(patch)).map((patch) => patch.id);
+    changeEnabledPatches(patchIsOn(selected) ? on.filter((id) => id !== selected.id) : [...on, selected.id]);
+  });
+  actions.append(button);
+  detail.append(actions);
+  $('#enableAllPatchesButton').disabled = patchBusy
+    || manifestPatches.every((patch) => !patch.optional || patch.switchable || patchIsOn(patch));
+}
+
+// Saves the choice, then downloads what was turned on and removes what was turned off.
+async function changeEnabledPatches(ids) {
+  if (patchBusy) return;
+  patchBusy = true;
+  renderPatches();
+  try {
+    const next = { ...appState.settings, enabledPatches: ids };
+    appState.settings = (await invokeTauri('save_settings', { settings: next })) || next;
+    renderPatchSwitch();
+    await syncClient();
+  } catch (error) {
+    showToast(String(error), 6000);
+  } finally {
+    patchBusy = false;
+    renderPatches();
+  }
+}
+
+// shortcut: one Home switch, for the first switchable patch that is on; a second switchable patch needs a list.
+function renderPatchSwitch() {
+  const patch = manifestPatches.find((entry) => entry.switchable && patchIsOn(entry));
+  $('#patchSwitchRow').hidden = !patch;
+  if (!patch) return;
+  const box = $('#patchSwitchInput');
+  box.dataset.patchId = patch.id;
+  box.checked = !(appState.settings.parkedPatches || []).includes(patch.id);
+  $('#patchSwitchLabel').textContent = `Use ${patch.title}`;
+}
+
+$('#patchSwitchInput').addEventListener('change', async () => {
+  const box = $('#patchSwitchInput');
+  const id = box.dataset.patchId;
+  const previous = appState.settings;
+  const parked = (previous.parkedPatches || []).filter((entry) => entry !== id);
+  if (!box.checked) parked.push(id);
+  box.disabled = true;
+  try {
+    const next = { ...previous, parkedPatches: parked };
+    appState.settings = (await invokeTauri('save_settings', { settings: next })) || next;
+    await invokeTauri('apply_patch_switches', { settings: appState.settings });
+  } catch (error) {
+    appState.settings = (await invokeTauri('save_settings', { settings: previous }).catch(() => null)) || previous;
+    showToast(String(error), 6000);
+  } finally {
+    box.disabled = false;
+    renderPatchSwitch();
+  }
+});
+
+$('#patchesNavButton').addEventListener('click', () => {
+  document.body.classList.remove('mode-news', 'mode-community');
+  setLauncherView('patches');
+  loadManifestPatches();
+});
+$('#closePatchesButton').addEventListener('click', restoreMainView);
+$('#enableAllPatchesButton').addEventListener('click', () => {
+  const ids = manifestPatches.filter((patch) => patch.optional && (patchIsOn(patch) || !patch.switchable)).map((patch) => patch.id);
+  changeEnabledPatches(ids);
 });

@@ -127,6 +127,13 @@ struct LauncherSettings {
     /// Ids of the manifest's optional patches the player opted out of. Repair removes their files.
     #[serde(default)]
     skipped_patches: Vec<String>,
+    /// Ids of the optional patches the player turned on; the rest are off. None (settings from before the Patches
+    /// page) falls back to skipped_patches, where everything not skipped is on.
+    #[serde(default)]
+    enabled_patches: Option<Vec<String>>,
+    /// Switchable patches the player switched off on Home: their files wait in Data/tmpstore instead of Data.
+    #[serde(default)]
+    parked_patches: Vec<String>,
 }
 
 impl Default for LauncherSettings {
@@ -162,6 +169,8 @@ impl Default for LauncherSettings {
             play_action: default_play_action(),
             wine_command: String::new(),
             skipped_patches: Vec::new(),
+            enabled_patches: None,
+            parked_patches: Vec::new(),
         }
     }
 }
@@ -320,6 +329,10 @@ struct ManifestPatch {
     /// Turning it off only stops updating its files; they stay on disk (add-ons the player may have their own copy of).
     #[serde(default)]
     keep_files: bool,
+    /// Kept apart from "Enable every patch"; once enabled it gets a switch on Home that parks its files in
+    /// Data/tmpstore, so the player can keep it without loading it (the 2010 patch).
+    #[serde(default)]
+    switchable: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1298,13 +1311,62 @@ async fn adopt_renamed_files(root: &Path, manifest: &PatchManifest, settings: &L
     Ok(adopted)
 }
 
+fn patch_enabled(patch: &ManifestPatch, settings: &LauncherSettings) -> bool {
+    !patch.optional
+        || match &settings.enabled_patches {
+            Some(ids) => ids.iter().any(|id| id == &patch.id),
+            None => !settings.skipped_patches.iter().any(|id| id == &patch.id),
+        }
+}
+
 /// Whether the player turned off the optional patch this manifest path belongs to.
 fn opted_out(manifest: &PatchManifest, settings: &LauncherSettings, path: &str) -> bool {
     manifest.patches.iter().any(|patch| {
-        patch.optional
-            && settings.skipped_patches.iter().any(|id| id == &patch.id)
-            && patch.paths.iter().any(|parent| path_is_under(path, parent).unwrap_or(false))
+        !patch_enabled(patch, settings) && patch.paths.iter().any(|parent| path_is_under(path, parent).unwrap_or(false))
     })
+}
+
+/// (live, parked) locations of every enabled switchable patch's paths, with whether the player parked it.
+fn switchable_locations(root: &Path, manifest: &PatchManifest, settings: &LauncherSettings) -> Result<Vec<(PathBuf, PathBuf, bool)>, String> {
+    let mut result = Vec::new();
+    for patch in manifest.patches.iter().filter(|patch| patch.switchable && patch_enabled(patch, settings)) {
+        let parked = settings.parked_patches.iter().any(|id| id == &patch.id);
+        for path in &patch.paths {
+            let relative = validate_relative_path(path)?;
+            let name = relative.file_name().ok_or_else(|| format!("Switchable patch path has no name: {path}"))?;
+            result.push((root.join(&relative), root.join("Data").join("tmpstore").join(name), parked));
+        }
+    }
+    Ok(result)
+}
+
+/// Brings parked patches back into Data, so verify and repair see every file where the manifest has it.
+fn unpark_patches(root: &Path, manifest: &PatchManifest, settings: &LauncherSettings) -> Result<(), String> {
+    for (live, parked, _) in switchable_locations(root, manifest, settings)? {
+        if parked.exists() && !live.exists() {
+            fs::rename(&parked, &live).map_err(|error| format!("Could not move {} back into Data: {error}", parked.display()))?;
+        }
+    }
+    Ok(())
+}
+
+/// Moves the patches the player switched off on Home into Data/tmpstore, where the client doesn't load them.
+fn park_patches(root: &Path, manifest: &PatchManifest, settings: &LauncherSettings) -> Result<(), String> {
+    for (live, parked, wanted) in switchable_locations(root, manifest, settings)? {
+        if !wanted || !live.exists() {
+            continue;
+        }
+        if let Some(parent) = parked.parent() {
+            fs::create_dir_all(parent).map_err(|error| format!("Could not create {}: {error}", parent.display()))?;
+        }
+        if parked.is_dir() {
+            fs::remove_dir_all(&parked).map_err(|error| format!("Could not replace {}: {error}", parked.display()))?;
+        } else if parked.exists() {
+            fs::remove_file(&parked).map_err(|error| format!("Could not replace {}: {error}", parked.display()))?;
+        }
+        fs::rename(&live, &parked).map_err(|error| format!("Could not move {} to Data/tmpstore (is the game running?): {error}", live.display()))?;
+    }
+    Ok(())
 }
 
 /// Whether an opted-out path belongs to a keepFiles patch: the launcher leaves the copy on disk alone.
@@ -2143,6 +2205,22 @@ async fn verify_installation(
     app: tauri::AppHandle,
     settings: LauncherSettings,
 ) -> Result<VerificationResult, String> {
+    if settings.manifest_source.trim().is_empty() {
+        return verify_with_manifest(app, settings, None).await;
+    }
+    let root = game_root_from_settings(&settings, true)?;
+    let (manifest, _) = load_manifest(&settings.manifest_source).await?;
+    unpark_patches(&root, &manifest, &settings)?;
+    let result = verify_with_manifest(app, settings.clone(), Some(&manifest)).await;
+    park_patches(&root, &manifest, &settings)?;
+    result
+}
+
+async fn verify_with_manifest(
+    app: tauri::AppHandle,
+    settings: LauncherSettings,
+    manifest: Option<&PatchManifest>,
+) -> Result<VerificationResult, String> {
     let root = game_root_from_settings(&settings, true)?;
     let client_installed = root.join("WowClient64.exe").is_file();
     if settings.manifest_source.trim().is_empty() {
@@ -2160,7 +2238,7 @@ async fn verify_installation(
         });
     }
 
-    let (manifest, _) = load_manifest(&settings.manifest_source).await?;
+    let manifest = manifest.ok_or_else(|| "No patch manifest.".to_string())?;
     let mut issues = Vec::new();
     let mut missing = 0;
     let mut corrupt = 0;
@@ -2283,7 +2361,7 @@ async fn verify_installation(
     );
 
     Ok(VerificationResult {
-        manifest_version: Some(manifest.version),
+        manifest_version: Some(manifest.version.clone()),
         total_files: manifest.files.len(),
         checked_files: manifest.files.len(),
         missing_files: missing,
@@ -2433,9 +2511,34 @@ async fn repair_installation(
     app: tauri::AppHandle,
     settings: LauncherSettings,
 ) -> Result<RepairResult, String> {
-    extras::PAUSED.store(false, Ordering::SeqCst);
     let root = game_root_from_settings(&settings, true)?;
     let (manifest, origin) = load_manifest(&settings.manifest_source).await?;
+    unpark_patches(&root, &manifest, &settings)?;
+    let result = repair_with_manifest(app, settings.clone(), &manifest, &origin).await;
+    park_patches(&root, &manifest, &settings)?;
+    result
+}
+
+/// Applies the Home switch of the switchable patches right away.
+#[tauri::command]
+async fn apply_patch_switches(settings: LauncherSettings) -> Result<(), String> {
+    if settings.manifest_source.trim().is_empty() {
+        return Ok(());
+    }
+    let root = game_root_from_settings(&settings, true)?;
+    let (manifest, _) = load_manifest(&settings.manifest_source).await?;
+    unpark_patches(&root, &manifest, &settings)?;
+    park_patches(&root, &manifest, &settings)
+}
+
+async fn repair_with_manifest(
+    app: tauri::AppHandle,
+    settings: LauncherSettings,
+    manifest: &PatchManifest,
+    origin: &ResourceOrigin,
+) -> Result<RepairResult, String> {
+    extras::PAUSED.store(false, Ordering::SeqCst);
+    let root = game_root_from_settings(&settings, true)?;
     let total = manifest.files.len();
     let mut cache = load_hash_cache();
     let mut repair_indexes = Vec::new();
@@ -2635,7 +2738,7 @@ async fn repair_installation(
     );
 
     Ok(RepairResult {
-        manifest_version: manifest.version,
+        manifest_version: manifest.version.clone(),
         repaired_files: repaired,
         skipped_files: skipped,
         total_files: total,
@@ -3415,6 +3518,7 @@ fn main() {
             is_game_running,
             verify_installation,
             repair_installation,
+            apply_patch_switches,
             extras::pause_download,
             extras::install_from_source,
             extras::list_screenshots,
@@ -3551,6 +3655,49 @@ mod tests {
         assert!(!opted_out(&manifest, &settings, "Data/patch-A.MPQ/x.blp"));
         settings.skipped_patches.clear();
         assert!(!opted_out(&manifest, &settings, "Data/patch-OAOcean.MPQ"));
+    }
+
+    #[test]
+    fn enabled_patches_turn_optional_patches_on() {
+        let manifest: PatchManifest = serde_json::from_value(serde_json::json!({
+            "version": "1",
+            "files": [],
+            "patches": [
+                { "id": "ocean", "title": "Ocean", "paths": ["Data/patch-OAOcean.MPQ"], "optional": true },
+                { "id": "maps", "title": "Maps", "paths": ["Data/patch-OAMaps.MPQ"] }
+            ]
+        }))
+        .unwrap();
+        let mut settings = LauncherSettings::default();
+        settings.enabled_patches = Some(Vec::new());
+        assert!(opted_out(&manifest, &settings, "Data/patch-OAOcean.MPQ"));
+        assert!(!opted_out(&manifest, &settings, "Data/patch-OAMaps.MPQ"));
+        settings.enabled_patches = Some(vec!["ocean".to_string()]);
+        assert!(!opted_out(&manifest, &settings, "Data/patch-OAOcean.MPQ"));
+    }
+
+    #[test]
+    fn parked_patches_move_to_tmpstore_and_back() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir_all(dir.path().join("Data")).unwrap();
+        fs::write(dir.path().join("Data/patch-Y2010.MPQ"), b"x").unwrap();
+        let manifest: PatchManifest = serde_json::from_value(serde_json::json!({
+            "version": "1",
+            "files": [],
+            "patches": [{ "id": "y2010", "title": "2010", "paths": ["Data/patch-Y2010.MPQ"], "optional": true, "switchable": true }]
+        }))
+        .unwrap();
+        let mut settings = LauncherSettings::default();
+        settings.enabled_patches = Some(vec!["y2010".to_string()]);
+        settings.parked_patches = vec!["y2010".to_string()];
+        park_patches(dir.path(), &manifest, &settings).unwrap();
+        assert!(!dir.path().join("Data/patch-Y2010.MPQ").exists());
+        assert!(dir.path().join("Data/tmpstore/patch-Y2010.MPQ").is_file());
+        unpark_patches(dir.path(), &manifest, &settings).unwrap();
+        assert!(dir.path().join("Data/patch-Y2010.MPQ").is_file());
+        settings.parked_patches.clear();
+        park_patches(dir.path(), &manifest, &settings).unwrap();
+        assert!(dir.path().join("Data/patch-Y2010.MPQ").is_file());
     }
 
     #[test]
