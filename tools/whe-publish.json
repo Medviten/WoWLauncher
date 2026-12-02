@@ -44,7 +44,16 @@
     "*.zip",
     "Thumbs.db",
     "desktop.ini",
-    ".git*"
+    ".git*",
+    "Data/common-2.MPQ",
+    "Data/patch.MPQ",
+    "Data/patch-2.MPQ",
+    "Data/enUS/patch-enUS.MPQ",
+    "Data/enUS/patch-enUS-2.MPQ",
+    "Data/enUS/expansion-locale-enUS.MPQ",
+    "Data/enUS/expansion-speech-enUS.MPQ",
+    "Data/enUS/lichking-locale-enUS.MPQ",
+    "Data/enUS/lichking-speech-enUS.MPQ"
   ],
   "extras": {
     "msvcp140.dll": "C:/Windows/System32/msvcp140.dll",
@@ -72,13 +81,10 @@
   "bundleMinFiles": 16,
   "ifMissing": [
     "Data/common.MPQ",
-    "Data/common-2.MPQ",
     "Data/expansion.MPQ",
     "Data/lichking.MPQ",
-    "Data/patch.MPQ",
-    "Data/patch-2.MPQ",
     "Data/patch-3.MPQ",
-    "Data/enUS/*.MPQ"
+    "Data/enUS/*"
   ],
   "prune": [
     "Data/patch-WHE.MPQ",
