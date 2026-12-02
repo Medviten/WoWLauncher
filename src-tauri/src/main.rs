@@ -649,6 +649,17 @@ struct ManagedAddonsState {
 struct ManagedAddon {
     version: String,
     folders: Vec<String>,
+    // Empty for add-ons installed before it was recorded; those update on a version change only.
+    #[serde(default)]
+    sha256: String,
+    #[serde(default = "default_true")]
+    auto_update: bool,
+}
+
+/// A republished add-on keeps its .toc version when only its files change, so the package hash counts too.
+fn addon_outdated(installed: &ManagedAddon, addon: &AddonPackage) -> bool {
+    installed.version != addon.version
+        || (!installed.sha256.is_empty() && !installed.sha256.eq_ignore_ascii_case(&addon.sha256))
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -666,6 +677,7 @@ struct AddonView {
     installed_version: Option<String>,
     installed: bool,
     update_available: bool,
+    auto_update: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -1833,7 +1845,8 @@ async fn install_addon_package(
         .await
         .map_err(|error| format!("Could not create addon downloads directory: {error}"))?;
 
-    let archive_path = downloads_dir.join(format!("{}-{}.zip.part", addon.id, addon.version));
+    // Named by hash: a leftover part of another build with the same version must not be resumed.
+    let archive_path = downloads_dir.join(format!("{}-{}.zip.part", addon.id, &addon.sha256[..12]));
     let source = resolve_download_source(
         catalog.base_url.as_deref(),
         origin,
@@ -1886,6 +1899,7 @@ async fn install_addon_package(
         .get(&addon.id)
         .map(|entry| entry.folders.clone())
         .unwrap_or_default();
+    let auto_update = state.addons.get(&addon.id).map_or(true, |entry| entry.auto_update);
     let backup_root = launcher_dir.join("addon-backups").join(&addon.id);
     if backup_root.exists() {
         let _ = tokio::fs::remove_dir_all(&backup_root).await;
@@ -1934,6 +1948,8 @@ async fn install_addon_package(
         ManagedAddon {
             version: addon.version.clone(),
             folders: addon.folders.clone(),
+            sha256: addon.sha256.clone(),
+            auto_update,
         },
     );
     save_managed_addons(&root, &state)?;
@@ -2641,6 +2657,7 @@ async fn list_addons(settings: LauncherSettings) -> Result<Vec<AddonView>, Strin
         .into_iter()
         .map(|addon| {
             let installed = state.addons.get(&addon.id);
+            let update_available = installed.map_or(false, |value| addon_outdated(value, &addon));
             AddonView {
                 id: addon.id,
                 name: addon.name,
@@ -2653,9 +2670,8 @@ async fn list_addons(settings: LauncherSettings) -> Result<Vec<AddonView>, Strin
                 required: addon.required,
                 installed_version: installed.map(|value| value.version.clone()),
                 installed: installed.is_some(),
-                update_available: installed
-                    .map(|value| value.version != addon.version)
-                    .unwrap_or(false),
+                update_available,
+                auto_update: installed.map_or(true, |value| value.auto_update),
             }
         })
         .collect();
@@ -2696,7 +2712,7 @@ async fn install_required_addons(settings: LauncherSettings) -> Result<Vec<Addon
                 && state
                     .addons
                     .get(&addon.id)
-                    .map(|installed| installed.version != addon.version)
+                    .map(|installed| addon_outdated(installed, addon))
                     .unwrap_or(true)
         })
         .cloned()
@@ -2723,7 +2739,7 @@ async fn update_managed_addons(settings: LauncherSettings) -> Result<Vec<AddonAc
             state
                 .addons
                 .get(&addon.id)
-                .map(|installed| installed.version != addon.version)
+                .map(|installed| installed.auto_update && addon_outdated(installed, addon))
                 .unwrap_or(false)
         })
         .cloned()
@@ -2733,6 +2749,18 @@ async fn update_managed_addons(settings: LauncherSettings) -> Result<Vec<AddonAc
         results.push(install_addon_package(&settings, &catalog, &origin, &addon).await?);
     }
     Ok(results)
+}
+
+#[tauri::command]
+async fn set_addon_auto_update(settings: LauncherSettings, addon_id: String, enabled: bool) -> Result<(), String> {
+    let root = game_root_from_settings(&settings, true)?;
+    let mut state = load_managed_addons(&root);
+    let addon = state
+        .addons
+        .get_mut(&addon_id)
+        .ok_or_else(|| "That addon is not installed by the launcher.".to_string())?;
+    addon.auto_update = enabled;
+    save_managed_addons(&root, &state)
 }
 
 #[tauri::command]
@@ -3400,6 +3428,7 @@ fn main() {
             install_addon,
             install_required_addons,
             update_managed_addons,
+            set_addon_auto_update,
             remove_addon,
             check_realm,
             fetch_realms,

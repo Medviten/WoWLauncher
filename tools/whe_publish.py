@@ -15,6 +15,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -59,7 +60,9 @@ def matches(relative, patterns):
 def select_files(client, config):
     """Returns {relative path: source path}, using the casing found on disk."""
     selected = {}
-    exclude = config.get("exclude", [])
+    # Catalog add-ons ship from the Add-ons page, not with the client.
+    exclude = config.get("exclude", []) + [
+        f"Interface/AddOns/{folder}/*" for addon in config.get("addons", []) for folder in addon["folders"]]
 
     def add(path):
         relative = path.relative_to(client).as_posix()
@@ -192,6 +195,57 @@ def build_bundle(folder, members, selected, bundle_dir, known):
     return folder, name, record
 
 
+def read_toc(folder):
+    """Returns the ## fields of an add-on's .toc, keys lowercased, colour codes stripped."""
+    fields = {}
+    toc = folder / f"{folder.name}.toc"
+    if toc.is_file():
+        for line in toc.read_text(encoding="utf-8", errors="replace").splitlines():
+            key, colon, value = line[2:].partition(":") if line.startswith("##") else ("", "", "")
+            if colon:
+                fields.setdefault(key.strip().lower(), re.sub(r"\|c[0-9a-fA-F]{8}|\|r", "", value).strip())
+    return fields
+
+
+def build_addons(client, config, out):
+    """Zips each catalog add-on (its folders at the zip root) and writes catalog.json for the Add-ons page.
+    Zip names carry the content hash, so a changed add-on is a new file and the launcher sees the new sha256."""
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    addons = []
+    for addon in config.get("addons", []):
+        roots = [client / "Interface" / "AddOns" / folder for folder in addon["folders"]]
+        missing = [str(root) for root in roots if not root.is_dir()]
+        if missing:
+            sys.exit(f"add-on {addon['id']} is missing {', '.join(missing)}")
+        temporary = out / f"{addon['id']}.tmp"
+        with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+            for root in roots:
+                for path in sorted(p for p in root.rglob("*") if p.is_file() and not matches(p.name, config.get("exclude", []))):
+                    archive.write(path, path.relative_to(root.parent).as_posix())
+        digest = sha256_file(temporary)
+        name = f"{addon['id']}-{digest[:12]}.zip"
+        os.replace(temporary, out / name)
+        toc = read_toc(roots[0])
+        addons.append({
+            "id": addon["id"],
+            "name": addon.get("name") or toc.get("title") or addon["folders"][0],
+            "version": toc.get("version") or "1.0",
+            "description": addon.get("description") or toc.get("notes", ""),
+            "author": addon.get("author") or toc.get("author", ""),
+            "category": addon.get("category", ""),
+            "homepage": addon.get("homepage", ""),
+            "changelog": addon.get("changelog", ""),
+            "packageUrl": name,
+            "sha256": digest,
+            "size": (out / name).stat().st_size,
+            "folders": addon["folders"],
+            "required": addon.get("required", False),
+        })
+        print(f"  add-on {addon['id']} {addons[-1]['version']} {addons[-1]['size'] / 2**20:.1f} MiB")
+    write_json(out / "catalog.json", {"schemaVersion": 1, "addons": addons})
+
+
 def wsl_path(path):
     drive, rest = os.path.splitdrive(str(Path(path).resolve()))
     return f"/mnt/{drive[0].lower()}{rest.replace(chr(92), '/')}"
@@ -222,6 +276,11 @@ def upload(config, client, stage, loose_files, extras_dir):
     remote_live = f"{remote_host}:{live}/"
 
     run(["ssh", remote_host, "mkdir", "-p", f"{live}/.bundles", f"{root}/addons", f"{root}/launcher-updates"])
+    # Add-on zips first, then their catalog, then old zips go.
+    addons = wsl_path(stage / "addons")
+    rsync("--exclude=catalog.json", f"{addons}/", f"{remote_host}:{root}/addons/")
+    rsync(f"{addons}/catalog.json", f"{remote_host}:{root}/addons/catalog.json")
+    rsync("--delete", f"{addons}/", f"{remote_host}:{root}/addons/")
     # Placeholders for files that are edited by hand on the server, so they are never overwritten.
     rsync("--ignore-existing", f"{wsl_path(stage / 'site')}/", f"{remote_host}:{root}/")
 
@@ -338,11 +397,14 @@ def main():
         "patches": patches,
     })
 
+    print("Building add-ons...")
+    build_addons(client, config, stage / "addons")
+
     site = stage / "site"
-    (site / "addons").mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(site / "addons", ignore_errors=True)
+    site.mkdir(parents=True, exist_ok=True)
     (site / "news.json").write_text('{ "schemaVersion": 1, "items": [] }\n', encoding="utf-8", newline="\n")
     (site / "patchnotes.md").write_text("<!-- Newest first. ## Title | YYYY-MM-DD | Tag -->\n", encoding="utf-8", newline="\n")
-    (site / "addons" / "catalog.json").write_text('{ "schemaVersion": 1, "addons": [] }\n', encoding="utf-8", newline="\n")
 
     print(f"Manifest {args.version} written to {stage / 'manifest.json'}")
     if args.no_upload:

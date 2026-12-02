@@ -157,7 +157,7 @@
             <div class="addons-toolbar">
               <div>
                 <h2>Add-ons</h2>
-                <p>Install and update launcher-managed add-ons for this WHE client.</p>
+                <p>Pick an add-on to read about it and install it. Installed add-ons update when the server publishes a new version.</p>
               </div>
               <div class="addons-toolbar-actions">
                 <button type="button" id="installRequiredAddonsButton">Install required</button>
@@ -166,7 +166,10 @@
               </div>
             </div>
             <div class="addons-empty" id="addonsEmpty">Configure an add-on catalog in Game settings to use the add-on manager.</div>
-            <div class="addons-list" id="addonsList"></div>
+            <div class="addons-body">
+              <div class="addons-list" id="addonsList"></div>
+              <div class="addon-detail" id="addonDetail" hidden></div>
+            </div>
           </section>
 
           <section class="launcher-page" id="armorySection" hidden>

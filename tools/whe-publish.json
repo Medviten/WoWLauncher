@@ -99,6 +99,13 @@
     "Data/patch-OAOcean.MPQ",
     "Data/patch-OAMusic.MPQ"
   ],
+  "addons": [
+    {"id": "questie-x", "name": "Questie-X", "folders": ["Questie-X", "Questie-X-WotLKDB", "Questie-X-WHE"], "description": "Quest helper. Shows quest givers, objectives and turn-ins on the world map and minimap, and tracks your progress. Comes with the WotLK quest database and the zones WHE added or moved."},
+    {"id": "multibot", "folders": ["MultiBot"], "description": "Buttons and menus for your playerbots: invite, gear, formations, strategies and more, without typing chat commands. WHE's copy keeps its account check out of your chat."},
+    {"id": "lfgames", "name": "LFGames", "folders": ["LFGames"], "description": "Eight minigames to pass the time on long flights. They open on their own when you take a flight path."},
+    {"id": "allstats", "folders": ["AllStats"], "description": "Shows every stat from the character window's dropdowns at once, beside the character window."},
+    {"id": "idtip", "folders": ["IdTip"], "description": "Adds IDs to tooltips: items, spells and more. Handy for bug reports."}
+  ],
   "patches": [
     {
       "id": "whe",
@@ -151,22 +158,6 @@
       "description": "The Goblin and Worgen movies and the MoP faction intros.",
       "paths": [
         "Data/patch-WHE-cinematics.MPQ"
-      ]
-    },
-    {
-      "id": "addons",
-      "title": "Add-ons",
-      "optional": true,
-      "keepFiles": true,
-      "description": "Questie-X, MultiBot, LFGames, All Stats and IdTip. Turned off, the launcher stops updating them and leaves your own copies alone.",
-      "paths": [
-        "Interface/AddOns/AllStats",
-        "Interface/AddOns/IdTip",
-        "Interface/AddOns/LFGames",
-        "Interface/AddOns/MultiBot",
-        "Interface/AddOns/Questie-X",
-        "Interface/AddOns/Questie-X-WHE",
-        "Interface/AddOns/Questie-X-WotLKDB"
       ]
     },
     {

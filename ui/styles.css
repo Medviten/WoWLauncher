@@ -252,20 +252,26 @@ button { color: inherit; }
 .addons-toolbar-actions button { height: 34px; padding: 0 12px; border: 1px solid #444b55; border-radius: 3px; background: #292f36; color: #d1d6dc; cursor: pointer; }
 .addons-toolbar-actions button:hover { background: #323943; }
 .addons-empty { padding: 28px 0; color: #89939f; font-size: 13px; }
-.addons-list { border-top: 1px solid #2b3037; }
-.addon-row { min-height: 78px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 14px 2px; border-bottom: 1px solid #292e35; }
-.addon-main { min-width: 0; }
-.addon-title-row { display: flex; align-items: baseline; gap: 9px; margin-bottom: 5px; }
-.addon-title-row strong { font-size: 14px; color: #d9dde2; }
-.addon-version { color: #77818d; font-size: 10px; }
-.addon-required { color: #c89a5a; font-size: 10px; text-transform: uppercase; font-weight: 700; }
-.addon-main p { margin: 0; color: #87919d; font-size: 11px; line-height: 1.45; }
-.addon-meta { margin-bottom: 5px; color: #737d88; font-size: 10px; }
-.addon-state { margin-top: 6px; color: #aeb6bf; font-size: 10px; }
-.addon-actions { display: flex; gap: 7px; }
-.addon-actions button { min-width: 82px; height: 32px; border: 1px solid #4a515b; border-radius: 3px; background: #2a3037; color: #d4d8dd; cursor: pointer; }
-.addon-actions button.primary { border-color: #8b6331; background: #906731; color: #fff7ea; }
+.addons-body { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; padding-top: 18px; }
+.addons-list { display: flex; flex-direction: column; gap: 2px; }
+.addon-row { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 12px; border: 1px solid transparent; border-radius: 3px; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.addon-row:hover { background: #20252c; }
+.addon-row.is-selected { border-color: #3d444e; background: #242a32; }
+.addon-row strong { font-size: 13px; color: #d9dde2; }
+.addon-state { color: #77818d; font-size: 10px; }
+.addon-state.is-installed { color: #7fae7a; }
+.addon-state.is-update { color: #d6a85c; }
+.addon-detail { min-width: 0; }
+.addon-detail[hidden] { display: none; }
+.addon-detail h3 { margin: 0 0 6px; font-size: 20px; color: #e3e6ea; }
+.addon-meta { margin-bottom: 14px; color: #77818d; font-size: 11px; }
+.addon-detail p { margin: 0 0 22px; max-width: 560px; color: #a3acb6; font-size: 13px; line-height: 1.55; }
+.addon-actions { display: flex; align-items: center; gap: 8px; }
+.addon-actions button { height: 34px; padding: 0 14px; border: 1px solid #4a515b; border-radius: 3px; background: #2a3037; color: #d4d8dd; cursor: pointer; }
+.addon-actions button.primary { min-width: 180px; height: 44px; font-size: 15px; font-weight: 700; border-color: #8b6331; background: #906731; color: #fff7ea; }
 .addon-actions button:disabled { opacity: .55; cursor: default; }
+.addon-auto { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: #aeb6bf; font-size: 12px; cursor: pointer; }
+.addon-changelog { margin: 22px 0 0; padding: 12px; max-width: 560px; border: 1px solid #2d333b; border-radius: 3px; background: #1c2128; color: #8d97a3; font-size: 11px; white-space: pre-wrap; }
 .feed-item { width: 100%; min-height: 50px; border: 0; border-bottom: 1px solid #292e35; background: transparent; display: grid; grid-template-columns: 70px 1fr 22px; align-items: center; color: #bec5cd; text-align: left; cursor: pointer; }
 .feed-item:hover { background: #1d2228; }
 .feed-date { color: #79838f; font-size: 11px; }

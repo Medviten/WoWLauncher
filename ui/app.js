@@ -41,6 +41,7 @@ const appState = {
   updateRunning: false,
   addonBusy: false,
   addons: [],
+  selectedAddonId: '',
   runtimeInfo: null,
   serverStatus: null,
   realms: [],
@@ -2424,10 +2425,29 @@ playButton.addEventListener('click', async () => {
   await startGame(remembered);
 });
 
+function addonButton(text, onClick, className = '') {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = text;
+  if (className) button.className = className;
+  button.disabled = appState.addonBusy || !appState.settings.gamePath;
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function addonStateText(addon) {
+  if (addon.updateAvailable) return 'Update available';
+  return addon.installed ? 'Installed' : 'Not installed';
+}
+
 function renderAddons() {
   const list = $('#addonsList');
+  const detail = $('#addonDetail');
   const empty = $('#addonsEmpty');
   list.replaceChildren();
+  detail.replaceChildren();
+  detail.hidden = true;
+  $('#installRequiredAddonsButton').hidden = !appState.addons.some((addon) => addon.required);
 
   if (!appState.settings.addonCatalogSource) {
     empty.hidden = false;
@@ -2441,71 +2461,84 @@ function renderAddons() {
   }
   empty.hidden = true;
 
-  appState.addons.forEach((addon) => {
-    const row = document.createElement('div');
-    row.className = 'addon-row';
+  const selected = appState.addons.find((addon) => addon.id === appState.selectedAddonId) || appState.addons[0];
+  appState.selectedAddonId = selected.id;
 
-    const main = document.createElement('div');
-    main.className = 'addon-main';
-    const titleRow = document.createElement('div');
-    titleRow.className = 'addon-title-row';
+  appState.addons.forEach((addon) => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'addon-row';
+    row.classList.toggle('is-selected', addon === selected);
     const title = document.createElement('strong');
     title.textContent = addon.name;
-    const version = document.createElement('span');
-    version.className = 'addon-version';
-    version.textContent = `v${addon.version}`;
-    titleRow.append(title, version);
-    if (addon.required) {
-      const required = document.createElement('span');
-      required.className = 'addon-required';
-      required.textContent = 'Required';
-      titleRow.append(required);
-    }
-    const meta = document.createElement('div');
-    meta.className = 'addon-meta';
-    meta.textContent = [addon.category, addon.author ? `by ${addon.author}` : ''].filter(Boolean).join(' · ');
-    const description = document.createElement('p');
-    description.textContent = addon.description || 'Managed WHE add-on.';
-    const state = document.createElement('div');
-    state.className = 'addon-state';
-    if (addon.updateAvailable) {
-      state.textContent = `Installed ${addon.installedVersion} · update available`;
-    } else if (addon.installed) {
-      state.textContent = `Installed ${addon.installedVersion}`;
-    } else {
-      state.textContent = 'Not installed';
-    }
-    main.append(titleRow);
-    if (meta.textContent) main.append(meta);
-    main.append(description, state);
-
-    const actions = document.createElement('div');
-    actions.className = 'addon-actions';
-    const primary = document.createElement('button');
-    primary.className = 'primary';
-    primary.textContent = addon.installed ? (addon.updateAvailable ? 'Update' : 'Reinstall') : 'Install';
-    primary.disabled = appState.addonBusy || !appState.settings.gamePath;
-    primary.addEventListener('click', () => installAddon(addon.id));
-    actions.append(primary);
-
-    if (addon.changelog) {
-      const changes = document.createElement('button');
-      changes.textContent = 'Changes';
-      changes.addEventListener('click', () => showToast(addon.changelog, 6500));
-      actions.append(changes);
-    }
-
-    if (addon.installed && !addon.required) {
-      const remove = document.createElement('button');
-      remove.textContent = 'Remove';
-      remove.disabled = appState.addonBusy;
-      remove.addEventListener('click', () => removeAddon(addon.id));
-      actions.append(remove);
-    }
-
-    row.append(main, actions);
+    const state = document.createElement('span');
+    state.className = `addon-state${addon.updateAvailable ? ' is-update' : addon.installed ? ' is-installed' : ''}`;
+    state.textContent = addonStateText(addon);
+    row.append(title, state);
+    row.addEventListener('click', () => {
+      appState.selectedAddonId = addon.id;
+      renderAddons();
+    });
     list.append(row);
   });
+
+  detail.hidden = false;
+  const heading = document.createElement('h3');
+  heading.textContent = selected.name;
+  const meta = document.createElement('div');
+  meta.className = 'addon-meta';
+  meta.textContent = [
+    `Version ${selected.version}`,
+    selected.author ? `by ${selected.author}` : '',
+    selected.installed ? (selected.updateAvailable ? `installed ${selected.installedVersion}, update available` : 'installed') : '',
+    selected.required ? 'required' : ''
+  ].filter(Boolean).join(' · ');
+  const description = document.createElement('p');
+  description.textContent = selected.description || 'No description.';
+  detail.append(heading, meta, description);
+
+  const actions = document.createElement('div');
+  actions.className = 'addon-actions';
+  if (selected.installed && !selected.updateAvailable) {
+    const done = addonButton('Installed', () => {}, 'primary');
+    done.disabled = true;
+    actions.append(done, addonButton('Reinstall', () => installAddon(selected.id)));
+  } else {
+    actions.append(addonButton(selected.updateAvailable ? 'Update' : 'Install', () => installAddon(selected.id), 'primary'));
+  }
+  if (selected.installed && !selected.required) {
+    actions.append(addonButton('Remove', () => removeAddon(selected.id)));
+  }
+  detail.append(actions);
+
+  const auto = document.createElement('label');
+  auto.className = 'addon-auto';
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.checked = selected.autoUpdate !== false;
+  box.disabled = appState.addonBusy || !selected.installed;
+  box.addEventListener('change', () => setAddonAutoUpdate(selected.id, box.checked));
+  auto.append(box, ' Update automatically');
+  auto.title = selected.installed ? '' : 'Install the add-on first.';
+  detail.append(auto);
+
+  if (selected.changelog) {
+    const changes = document.createElement('pre');
+    changes.className = 'addon-changelog';
+    changes.textContent = selected.changelog;
+    detail.append(changes);
+  }
+}
+
+async function setAddonAutoUpdate(addonId, enabled) {
+  try {
+    await invokeTauri('set_addon_auto_update', { settings: appState.settings, addonId, enabled });
+    const addon = appState.addons.find((entry) => entry.id === addonId);
+    if (addon) addon.autoUpdate = enabled;
+  } catch (error) {
+    showToast(String(error), 6000);
+    renderAddons();
+  }
 }
 
 async function refreshAddons() {
