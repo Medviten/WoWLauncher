@@ -317,6 +317,9 @@ struct ManifestPatch {
     paths: Vec<String>,
     #[serde(default)]
     optional: bool,
+    /// Turning it off only stops updating its files; they stay on disk (add-ons the player may have their own copy of).
+    #[serde(default)]
+    keep_files: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1292,6 +1295,13 @@ fn opted_out(manifest: &PatchManifest, settings: &LauncherSettings, path: &str) 
     })
 }
 
+/// Whether an opted-out path belongs to a keepFiles patch: the launcher leaves the copy on disk alone.
+fn kept_when_opted_out(manifest: &PatchManifest, path: &str) -> bool {
+    manifest.patches.iter().any(|patch| {
+        patch.keep_files && patch.paths.iter().any(|parent| path_is_under(path, parent).unwrap_or(false))
+    })
+}
+
 fn path_is_under(candidate: &str, parent: &str) -> Result<bool, String> {
     let candidate = validate_relative_path(candidate)?;
     let parent = validate_relative_path(parent)?;
@@ -1603,6 +1613,7 @@ async fn install_patch_bundle(
     app: &tauri::AppHandle,
     root: &Path,
     manifest: &PatchManifest,
+    settings: &LauncherSettings,
     origin: &ResourceOrigin,
     bundle: &PatchBundle,
     cache: &mut HashCache,
@@ -1712,6 +1723,24 @@ async fn install_patch_bundle(
             return Err(format!("Bundle file hash mismatch: {}", file.path));
         }
     }
+
+    // A bundle can mix turned-off files with others (Interface holds the optional add-ons): drop them from the
+    // staged copy, so a whole-folder install keeps whatever the player has there instead.
+    let mut installing = Vec::with_capacity(member_files.len());
+    for file in member_files {
+        if opted_out(manifest, settings, &file.path) {
+            let inside = validate_relative_path(&file.path)?
+                .strip_prefix(&target_relative)
+                .map_err(|_| format!("Bundle member is outside target path: {}", file.path))?
+                .to_path_buf();
+            tokio::fs::remove_file(extracted_root.join(&inside))
+                .await
+                .map_err(|error| format!("Could not drop turned-off {}: {error}", file.path))?;
+        } else {
+            installing.push(file);
+        }
+    }
+    let member_files = installing;
 
     let target_dir = root.join(&target_relative);
     if !bundle.files.is_empty() {
@@ -2135,7 +2164,7 @@ async fn verify_installation(
         );
         // Turned off in Settings: only a copy still on disk is an issue (the client would load it).
         if opted_out(&manifest, &settings, &file.path) {
-            if root.join(validate_relative_path(&file.path)?).is_file() {
+            if !kept_when_opted_out(&manifest, &file.path) && root.join(validate_relative_path(&file.path)?).is_file() {
                 corrupt += 1;
                 issues.push(FileIssue {
                     path: file.path.clone(),
@@ -2408,7 +2437,7 @@ async fn repair_installation(
     for (index, file) in manifest.files.iter().enumerate() {
         if opted_out(&manifest, &settings, &file.path) {
             let destination = root.join(validate_relative_path(&file.path)?);
-            if destination.is_file() {
+            if !kept_when_opted_out(&manifest, &file.path) && destination.is_file() {
                 tokio::fs::remove_file(&destination)
                     .await
                     .map_err(|error| format!("Could not remove turned-off {}: {error}", file.path))?;
@@ -2492,6 +2521,7 @@ async fn repair_installation(
             &app,
             &root,
             &manifest,
+            &settings,
             &origin,
             bundle,
             &mut cache,
@@ -3492,6 +3522,22 @@ mod tests {
         assert!(!opted_out(&manifest, &settings, "Data/patch-A.MPQ/x.blp"));
         settings.skipped_patches.clear();
         assert!(!opted_out(&manifest, &settings, "Data/patch-OAOcean.MPQ"));
+    }
+
+    #[test]
+    fn kept_when_opted_out_only_matches_keep_files_patches() {
+        let manifest: PatchManifest = serde_json::from_value(serde_json::json!({
+            "version": "1",
+            "files": [],
+            "patches": [
+                { "id": "addons", "title": "Add-ons", "paths": ["Interface/AddOns/Questie-X"], "optional": true, "keepFiles": true },
+                { "id": "ocean", "title": "Ocean", "paths": ["Data/patch-OAOcean.MPQ"], "optional": true }
+            ]
+        }))
+        .unwrap();
+        assert!(kept_when_opted_out(&manifest, "Interface/AddOns/Questie-X/Questie.toc"));
+        assert!(!kept_when_opted_out(&manifest, "Interface/AddOns/HeroClass/HeroClass.toc"));
+        assert!(!kept_when_opted_out(&manifest, "Data/patch-OAOcean.MPQ"));
     }
 
     #[test]

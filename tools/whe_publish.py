@@ -334,7 +334,7 @@ def main():
         "remove": config.get("remove", []),
         # Realms for the launcher's realm dropdown: [{"name": "War", "description": "..."}].
         "realms": config.get("realms", []),
-        # Patches listed in Settings: [{"id", "title", "description", "paths": [...], "optional": bool}].
+        # Patches listed in Settings: [{"id", "title", "description", "paths": [...], "optional": bool, "keepFiles": bool}].
         "patches": patches,
     })
 

@@ -154,6 +154,22 @@
       ]
     },
     {
+      "id": "addons",
+      "title": "Add-ons",
+      "optional": true,
+      "keepFiles": true,
+      "description": "Questie-X, MultiBot, LFGames, All Stats and IdTip. Turned off, the launcher stops updating them and leaves your own copies alone.",
+      "paths": [
+        "Interface/AddOns/AllStats",
+        "Interface/AddOns/IdTip",
+        "Interface/AddOns/LFGames",
+        "Interface/AddOns/MultiBot",
+        "Interface/AddOns/Questie-X",
+        "Interface/AddOns/Questie-X-WHE",
+        "Interface/AddOns/Questie-X-WotLKDB"
+      ]
+    },
+    {
       "id": "oa-maps",
       "title": "Open Azeroth maps",
       "description": "Open Azeroth's terrain and buildings (v41). War's world needs it.",
