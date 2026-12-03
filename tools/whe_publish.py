@@ -377,10 +377,17 @@ def main():
         if relative in manual:
             entry["manualUrl"] = manual[relative]
         files.append(entry)
-    patches = config.get("patches", [])
+    patches = [dict(patch) for patch in config.get("patches", [])]
     for patch in patches:
         if not any(p == path or p.startswith(path.rstrip("/") + "/") for path in patch["paths"] for p in entries):
             sys.exit(f"patch {patch['id']} names no published file")
+        if patch.get("switchable"):
+            # Its files ride in the patch entry: launchers older than the Patches page never see them.
+            mine = [f for f in files if any(f["path"] == path or f["path"].startswith(path.rstrip("/") + "/") for path in patch["paths"])]
+            if any(f["path"] in in_bundles for f in mine):
+                sys.exit(f"switchable patch {patch['id']} must not be bundled")
+            patch["files"] = mine
+            files = [f for f in files if f not in mine]
     write_json(stage / "manifest.json", {
         "schemaVersion": 2,
         "channel": config.get("channel", "live"),

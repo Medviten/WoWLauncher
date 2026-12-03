@@ -58,7 +58,8 @@
   "extras": {
     "msvcp140.dll": "C:/Windows/System32/msvcp140.dll",
     "vcruntime140.dll": "C:/Windows/System32/vcruntime140.dll",
-    "vcruntime140_1.dll": "C:/Windows/System32/vcruntime140_1.dll"
+    "vcruntime140_1.dll": "C:/Windows/System32/vcruntime140_1.dll",
+    "Data/patch-Y2010.MPQ": "D:/wow-scratch/patch-Y2010.MPQ"
   },
   "bundleRoots": [
     "Data/patch-WHE.MPQ",
@@ -107,6 +108,7 @@
     {"id": "idtip", "folders": ["IdTip"], "description": "Adds IDs to tooltips: items, spells and more. Handy for bug reports."}
   ],
   "patches": [
+    {"id": "y2010", "title": "Pretend it's 2010", "optional": true, "switchable": true, "description": "Hides WHE's changes where the client allows it: character creation offers only the ten stock races, and custom-race bodies, helmets, the owlbear form and a few sounds and icons look as they did in 2010. Terrain and server features stay. Leave the optional patches off too.", "paths": ["Data/patch-Y2010.MPQ"]},
     {
       "id": "whe",
       "title": "WHE interface",

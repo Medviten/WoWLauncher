@@ -157,7 +157,8 @@ let patchBusy = false;
 function patchIsOn(patch) {
   if (!patch.optional) return true;
   const enabled = appState.settings.enabledPatches;
-  return Array.isArray(enabled) ? enabled.includes(patch.id) : !(appState.settings.skippedPatches || []).includes(patch.id);
+  if (Array.isArray(enabled)) return enabled.includes(patch.id);
+  return !patch.switchable && !(appState.settings.skippedPatches || []).includes(patch.id);
 }
 
 async function loadManifestPatches() {
@@ -270,7 +271,7 @@ function renderPatchSwitch() {
   const box = $('#patchSwitchInput');
   box.dataset.patchId = patch.id;
   box.checked = !(appState.settings.parkedPatches || []).includes(patch.id);
-  $('#patchSwitchLabel').textContent = `Use ${patch.title}`;
+  $('#patchSwitchLabel').textContent = patch.title;
 }
 
 $('#patchSwitchInput').addEventListener('change', async () => {

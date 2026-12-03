@@ -333,6 +333,10 @@ struct ManifestPatch {
     /// Data/tmpstore, so the player can keep it without loading it (the 2010 patch).
     #[serde(default)]
     switchable: bool,
+    /// Files that belong to this patch only. Listed here instead of the manifest's files, so launchers from before
+    /// the Patches page never download them; load_manifest moves them into the files list.
+    #[serde(default, skip_serializing)]
+    files: Vec<PatchFile>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1166,8 +1170,10 @@ async fn load_json_source_query(source: &str, params: &[(&str, &str)]) -> Result
 
 async fn load_manifest(source: &str) -> Result<(PatchManifest, ResourceOrigin), String> {
     let (text, origin) = load_text_source(source).await?;
-    let manifest: PatchManifest = serde_json::from_str(&text)
+    let mut manifest: PatchManifest = serde_json::from_str(&text)
         .map_err(|error| format!("Patch manifest is not valid JSON: {error}"))?;
+    let carried: Vec<PatchFile> = manifest.patches.iter_mut().flat_map(|patch| patch.files.drain(..)).collect();
+    manifest.files.extend(carried);
 
     if manifest.version.trim().is_empty() {
         return Err("Patch manifest is missing a version.".to_string());
@@ -1315,7 +1321,8 @@ fn patch_enabled(patch: &ManifestPatch, settings: &LauncherSettings) -> bool {
     !patch.optional
         || match &settings.enabled_patches {
             Some(ids) => ids.iter().any(|id| id == &patch.id),
-            None => !settings.skipped_patches.iter().any(|id| id == &patch.id),
+            // Settings from before the Patches page: on unless skipped, but a switchable patch only when chosen.
+            None => !patch.switchable && !settings.skipped_patches.iter().any(|id| id == &patch.id),
         }
 }
 
