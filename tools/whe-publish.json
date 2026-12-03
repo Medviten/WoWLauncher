@@ -109,7 +109,7 @@
     {"id": "idtip", "folders": ["IdTip"], "description": "Adds IDs to tooltips: items, spells and more. Handy for bug reports."}
   ],
   "patches": [
-    {"id": "y2010", "title": "Pretend it's 2010", "optional": true, "switchable": true, "description": "Hides WHE's changes where the client allows it: character creation offers only the ten stock races, and custom-race bodies, helmets, the owlbear form and a few sounds and icons look as they did in 2010. Terrain and server features stay. Leave the optional patches off too.", "paths": ["Data/patch-Y2010.MPQ"]},
+    {"id": "y2010", "title": "Pretend it's 2010", "logo": "wotlk","optional": true, "switchable": true, "description": "Hides WHE's changes where the client allows it: character creation offers only the ten stock races, and custom-race bodies, helmets, the owlbear form and a few sounds and icons look as they did in 2010. Terrain and server features stay. Leave the optional patches off too.", "paths": ["Data/patch-Y2010.MPQ"]},
     {
       "id": "whe",
       "title": "WHE interface",
@@ -166,6 +166,7 @@
     {
       "id": "oa-maps",
       "title": "Open Azeroth maps",
+      "logo": "cata",
       "description": "Open Azeroth's terrain and buildings (v41). War's world needs it.",
       "paths": [
         "Data/patch-OA-maps.MPQ"
@@ -174,6 +175,7 @@
     {
       "id": "oa-ocean",
       "title": "Open Azeroth seas",
+      "logo": "cata",
       "optional": true,
       "description": "Fills the empty ocean around Eastern Kingdoms and Kalimdor. Looks only.",
       "paths": [
@@ -183,6 +185,7 @@
     {
       "id": "oa-music",
       "title": "Open Azeroth music",
+      "logo": "cata",
       "optional": true,
       "description": "Music for Open Azeroth's new zones. Without it they play stock music or none.",
       "paths": [
@@ -192,6 +195,7 @@
     {
       "id": "mop",
       "title": "Wandering Isle and Pandaria",
+      "logo": "mop",
       "optional": true,
       "description": "Only needed to go to the Wandering Isle or Pandaria (256-bit realm).",
       "paths": [
@@ -202,6 +206,7 @@
     {
       "id": "exiles-reach",
       "title": "Exile's Reach",
+      "logo": "shadowlands",
       "optional": true,
       "description": "Only needed to go to Exile's Reach and Darkmaul Citadel (256-bit realm).",
       "paths": [

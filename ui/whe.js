@@ -176,6 +176,18 @@ async function loadManifestPatches() {
   renderPatchSwitch();
 }
 
+// The expansion that first added the patch's content (manifest "logo"); images ship with the launcher.
+const PATCH_LOGOS = ['cata', 'mop', 'shadowlands', 'wotlk'];
+
+function patchLogo(patch, className) {
+  if (!PATCH_LOGOS.includes(patch.logo)) return null;
+  const image = document.createElement('img');
+  image.className = className;
+  image.src = `logos/${patch.logo}.png`;
+  image.alt = '';
+  return image;
+}
+
 function renderPatches() {
   const list = $('#patchesList');
   const detail = $('#patchDetail');
@@ -207,6 +219,11 @@ function renderPatches() {
     state.className = `addon-state${patchIsOn(patch) ? ' is-installed' : ''}`;
     state.textContent = !patch.optional ? 'Required' : patchIsOn(patch) ? 'On' : 'Off';
     row.append(title, state);
+    const logo = patchLogo(patch, 'patch-logo');
+    if (logo) {
+      row.classList.add('has-logo');
+      row.append(logo);
+    }
     row.addEventListener('click', () => {
       selectedPatchId = patch.id;
       renderPatches();
@@ -222,6 +239,8 @@ function renderPatches() {
   meta.textContent = !selected.optional ? 'Required' : patchIsOn(selected) ? 'On' : 'Off';
   const description = document.createElement('p');
   description.textContent = selected.description || 'No description.';
+  const largeLogo = patchLogo(selected, 'patch-logo-large');
+  if (largeLogo) detail.append(largeLogo);
   detail.append(heading, meta, description);
   if (selected.switchable) {
     const note = document.createElement('p');

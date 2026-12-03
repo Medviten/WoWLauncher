@@ -271,6 +271,9 @@ button { color: inherit; }
 .addon-actions button.primary { min-width: 180px; height: 44px; font-size: 15px; font-weight: 700; border-color: #8b6331; background: #906731; color: #fff7ea; }
 .addon-actions button:disabled { opacity: .55; cursor: default; }
 .addon-auto { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: #aeb6bf; font-size: 12px; cursor: pointer; }
+.addon-row.has-logo { position: relative; padding-right: 84px; }
+.addon-row .patch-logo { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); max-width: 70px; max-height: 34px; }
+.addon-detail .patch-logo-large { display: block; max-width: 240px; max-height: 120px; margin-bottom: 10px; }
 .addons-list .patch-divider { margin: 10px 12px 6px; border-top: 1px solid #2d333b; }
 .whe-patch-switch { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; color: #c9ced5; font-size: 12px; cursor: pointer; }
 .whe-patch-switch[hidden] { display: none; }
