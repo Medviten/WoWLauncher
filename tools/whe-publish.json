@@ -113,6 +113,7 @@
     {
       "id": "whe",
       "title": "WHE interface",
+      "logo": "worgoblin",
       "description": "Interface, icons and glue screens of the custom races and features.",
       "paths": [
         "Data/patch-WHE.MPQ"
@@ -121,6 +122,7 @@
     {
       "id": "whe-realms",
       "title": "Realm data",
+      "logo": "worgoblin",
       "description": "Each realm's DBCs. The client loads only the one for the realm you play on.",
       "paths": [
         "Data/patch-WHE.war.MPQ",
@@ -131,6 +133,7 @@
     {
       "id": "whe-assets",
       "title": "WHE models and textures",
+      "logo": "worgoblin",
       "description": "Character, creature, item and world art for the custom races and features.",
       "paths": [
         "Data/patch-WHE-assets.MPQ"
@@ -139,6 +142,7 @@
     {
       "id": "retail",
       "title": "Retail race files",
+      "logo": "bfa",
       "optional": true,
       "description": "Models and textures of the Mechagnome, Dracthyr, Haranir and Skyborne. Only needed on the 256-bit realm.",
       "paths": [
@@ -148,6 +152,7 @@
     {
       "id": "whe-sounds",
       "title": "WHE sounds",
+      "logo": "worgoblin",
       "optional": true,
       "description": "Voices, creature and spell sounds, cinematic voices and music for the custom races and features.",
       "paths": [
@@ -157,6 +162,7 @@
     {
       "id": "whe-cinematics",
       "title": "WHE cinematics",
+      "logo": "worgoblin",
       "optional": true,
       "description": "The Goblin and Worgen movies and the MoP faction intros.",
       "paths": [
