@@ -177,7 +177,7 @@ async function loadManifestPatches() {
 }
 
 // The expansion that first added the patch's content (manifest "logo"); images ship with the launcher.
-const PATCH_LOGOS = ['bfa', 'cata', 'mop', 'shadowlands', 'worgoblin', 'wotlk'];
+const PATCH_LOGOS = ['bfa', 'cata', 'maelstrom', 'mop', 'shadowlands', 'worgoblin', 'wotlk'];
 
 function patchLogo(patch, className) {
   if (!PATCH_LOGOS.includes(patch.logo)) return null;

@@ -172,7 +172,7 @@
     {
       "id": "oa-maps",
       "title": "Open Azeroth maps",
-      "logo": "cata",
+      "logo": "maelstrom",
       "description": "Open Azeroth's terrain and buildings (v41). War's world needs it.",
       "paths": [
         "Data/patch-OA-maps.MPQ"
@@ -181,7 +181,7 @@
     {
       "id": "oa-ocean",
       "title": "Open Azeroth seas",
-      "logo": "cata",
+      "logo": "maelstrom",
       "optional": true,
       "description": "Fills the empty ocean around Eastern Kingdoms and Kalimdor. Looks only.",
       "paths": [
@@ -191,7 +191,7 @@
     {
       "id": "oa-music",
       "title": "Open Azeroth music",
-      "logo": "cata",
+      "logo": "maelstrom",
       "optional": true,
       "description": "Music for Open Azeroth's new zones. Without it they play stock music or none.",
       "paths": [
