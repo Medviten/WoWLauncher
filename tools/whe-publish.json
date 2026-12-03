@@ -105,6 +105,7 @@
     {"id": "multibot", "folders": ["MultiBot"], "description": "Buttons and menus for your playerbots: invite, gear, formations, strategies and more, without typing chat commands. WHE's copy keeps its account check out of your chat."},
     {"id": "lfgames", "name": "LFGames", "folders": ["LFGames"], "description": "Eight minigames to pass the time on long flights. They open on their own when you take a flight path."},
     {"id": "allstats", "folders": ["AllStats"], "description": "Shows every stat from the character window's dropdowns at once, beside the character window."},
+    {"id": "petbattleui", "name": "Pet Battle UI", "folders": ["PetBattleUI"], "description": "Windows and buttons for pet battles: duel challenges, health bars, the pet currency and team setup by drag and drop. Without it, pet battles work through chat commands."},
     {"id": "idtip", "folders": ["IdTip"], "description": "Adds IDs to tooltips: items, spells and more. Handy for bug reports."}
   ],
   "patches": [
