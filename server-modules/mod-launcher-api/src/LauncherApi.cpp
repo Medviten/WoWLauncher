@@ -1047,17 +1047,15 @@ namespace
             PreparedQueryResult data = CharacterDatabase.Query(stmt);
             if (!data)
                 return Fail(404, "not_found", "Character data is missing.");
+            // WHE's core (azerothcore-wotlk-256-bit) selects race, class, gender, level only and caches no team.
             Field* f = data->Fetch();
-            if (f[4].IsNull() || (f[4].Get<uint8>() != TEAM_ALLIANCE && f[4].Get<uint8>() != TEAM_HORDE))
-                return Fail(409, "bad_team", "Character data is invalid; ask an administrator.");
-            TeamId team = static_cast<TeamId>(f[4].Get<uint8>());
             stmt = CharacterDatabase.GetPreparedStatement(CHAR_UDP_RESTORE_DELETE_INFO);
             stmt->SetData(0, name);
             stmt->SetData(1, account);
             stmt->SetData(2, guid);
             CharacterDatabase.Execute(stmt);
             sCharacterCache->AddCharacterCacheEntry(ObjectGuid::Create<HighGuid::Player>(guid), account, name,
-                f[2].Get<uint8>(), f[0].Get<uint8>(), f[1].Get<uint8>(), f[3].Get<uint8>(), team);
+                f[2].Get<uint8>(), f[0].Get<uint8>(), f[1].Get<uint8>(), f[3].Get<uint8>());
             sWorld->UpdateRealmCharCount(account);
             return {200, {{"ok", true}}};
         }
