@@ -131,12 +131,36 @@ async function refreshAccounts() {
   select.replaceChildren(...[...accounts, ''].map((name) => {
     const option = document.createElement('option');
     option.value = name;
-    option.textContent = name || 'Add account…';
+    option.textContent = name || 'Add or create account…';
     return option;
   }));
   select.value = saved?.account || '';
   $('#forgetAccountButton').disabled = !saved?.account;
 }
+
+// Creates the account typed in Settings on the server, then saves it as the current one.
+$('#createAccountButton').addEventListener('click', async () => {
+  const button = $('#createAccountButton');
+  const account = $('#loginAccountInput').value.trim();
+  const password = $('#loginPasswordInput').value;
+  if (!/^[A-Za-z0-9]{3,17}$/.test(account) || password.length < 6 || password.length > 16) {
+    showToast('Type a name of 3-17 letters or digits and a password of 6-16 characters first.', 5200);
+    return;
+  }
+  button.disabled = true;
+  try {
+    await invokeTauri('register_game_account', { settings: appState.settings, account, password });
+    await invokeTauri('save_game_login', { account, password });
+    $('#loginPasswordInput').value = '';
+    $('#loginPasswordInput').placeholder = 'Saved. Type to replace it.';
+    showToast(`Account ${account} created and saved.`);
+    await refreshAccounts();
+  } catch (error) {
+    showToast(String(error), 6000);
+  } finally {
+    button.disabled = false;
+  }
+});
 
 // Forgets the chosen account (a mistyped or deleted one); the next saved account takes over.
 $('#forgetAccountButton').addEventListener('click', async () => {

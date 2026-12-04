@@ -29,7 +29,7 @@ JSON in/out under `/launcher/v1/`. `login` returns a bearer token; send it as `A
 | Route | Body | Notes |
 |-------|------|-------|
 | `GET info` | | registration / service flags |
-| `POST register` | `username, password, email` | name 3-17 alnum, password 6-16 |
+| `POST register` | `username, password, email?` | name 3-17 alnum, password 6-16, email optional |
 | `POST login` | `username, password` | -> `token` |
 | `POST logout` | | |
 | `GET me` | | username, email |

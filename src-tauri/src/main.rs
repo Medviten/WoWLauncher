@@ -2917,6 +2917,36 @@ async fn fetch_patches(settings: LauncherSettings) -> Result<Vec<ManifestPatch>,
     Ok(load_manifest(&settings.manifest_source).await?.0.patches)
 }
 
+/// Creates a game account on the server, for the launcher's Create account button.
+#[tauri::command]
+async fn register_game_account(settings: LauncherSettings, account: String, password: String) -> Result<(), String> {
+    // The account service (mod-launcher-api behind the CDN's nginx) lives on the manifest's host.
+    let base = reqwest::Url::parse(settings.manifest_source.trim())
+        .map_err(|_| "This launcher has no server set, so it cannot create accounts.".to_string())?;
+    let url = base.join("/launcher/v1/register").map_err(|error| error.to_string())?;
+    let response = reqwest::Client::builder()
+        .timeout(Duration::from_secs(30))
+        .build()
+        .map_err(|error| error.to_string())?
+        .post(url)
+        .json(&serde_json::json!({ "username": account.trim(), "password": password }))
+        .send()
+        .await
+        .map_err(|error| format!("Could not reach the account service: {error}"))?;
+    if response.status().is_success() {
+        return Ok(());
+    }
+    let status = response.status();
+    let body: serde_json::Value = response.json().await.unwrap_or_default();
+    Err(match body["message"].as_str() {
+        Some(message) => message.to_string(),
+        None if status == reqwest::StatusCode::NOT_FOUND || status == reqwest::StatusCode::BAD_GATEWAY => {
+            "The account service is not running. Try again later.".to_string()
+        }
+        None => format!("The server refused the account ({status})."),
+    })
+}
+
 /// The realms the channel's manifest offers, for the Home page's realm dropdown. Empty when no manifest is set
 /// or it lists none; the realm name in Settings still works then.
 #[tauri::command]
@@ -3547,6 +3577,7 @@ fn main() {
             remove_addon,
             check_realm,
             fetch_realms,
+            register_game_account,
             fetch_patches,
             fetch_news,
             fetch_server_status,

@@ -839,7 +839,8 @@ namespace
                 return Fail(400, "bad_username", "Account name must be 3-17 letters or digits.");
             if (password.size() < 6 || password.size() > MAX_PASS_STR)
                 return Fail(400, "bad_password", "Password must be 6-16 characters.");
-            if (email.size() > 120 || !std::regex_match(email, emailRule))
+            // The email is optional: the WHE launcher registers with a name and password only.
+            if (!email.empty() && (email.size() > 120 || !std::regex_match(email, emailRule)))
                 return Fail(400, "bad_email", "Enter a valid email address.");
             return OnWorld([username, password, email]() -> Reply
             {
