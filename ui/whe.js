@@ -135,7 +135,27 @@ async function refreshAccounts() {
     return option;
   }));
   select.value = saved?.account || '';
+  $('#forgetAccountButton').disabled = !saved?.account;
 }
+
+// Forgets the chosen account (a mistyped or deleted one); the next saved account takes over.
+$('#forgetAccountButton').addEventListener('click', async () => {
+  const account = $('#accountSelect').value;
+  if (!account) return;
+  try {
+    await invokeTauri('select_game_account', { account });
+    await invokeTauri('clear_game_login');
+    const saved = await invokeTauri('get_saved_login');
+    if (!saved?.accounts?.length && appState.settings.autoLogin) {
+      const next = { ...appState.settings, autoLogin: false };
+      appState.settings = (await invokeTauri('save_settings', { settings: next })) || next;
+    }
+    showToast(`Forgot ${account}.`);
+  } catch (error) {
+    showToast(String(error), 5200);
+  }
+  await refreshAccounts();
+});
 
 $('#accountSelect').addEventListener('change', async () => {
   const account = $('#accountSelect').value;

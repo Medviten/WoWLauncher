@@ -181,6 +181,7 @@ button { color: inherit; }
   outline: 0;
 }
 .realm-picker { margin-top: 12px; }
+.account-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
 .play-row { display: grid; grid-template-columns: 1fr 42px; gap: 0; margin-top: 10px; }
 .play-button, .settings-button {
   height: 54px;
