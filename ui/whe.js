@@ -82,36 +82,77 @@ async function completeSetup() {
   }
   $('#accountPasswordInput').value = '';
   populateSettingsForm();
+  refreshAccounts();
   syncAccountGate();
   updatePlayState();
   await syncClient();
 }
 
+let addingAccount = false;
+
 async function populateLoginForm() {
   const saved = await invokeTauri('get_saved_login').catch(() => null);
-  $('#loginAccountInput').value = saved?.account || '';
+  const adding = addingAccount;
+  addingAccount = false;
+  $('#loginAccountInput').value = adding ? '' : saved?.account || '';
   $('#loginPasswordInput').value = '';
-  $('#loginPasswordInput').placeholder = saved?.hasPassword ? 'Saved. Type to replace it.' : 'Not saved';
+  $('#loginPasswordInput').placeholder = !adding && saved?.hasPassword ? 'Saved. Type to replace it.' : 'Not saved';
   $('#autoLoginInput').checked = Boolean(appState.settings.autoLogin);
+  if (adding) $('#loginAccountInput').focus();
 }
 
-// Called while the settings dialog saves. A blank password keeps the saved one; a blank account forgets it.
+// Called while the settings dialog saves. A blank password keeps the saved one (or switches to another
+// saved account); a new account with a password is added; a blank account forgets the current one.
 async function saveLoginFromSettings(nextSettings) {
   const account = $('#loginAccountInput').value.trim();
   const password = $('#loginPasswordInput').value;
+  const saved = await invokeTauri('get_saved_login');
   if (!account) {
     await invokeTauri('clear_game_login');
-    nextSettings.autoLogin = false;
+    nextSettings.autoLogin = (saved?.accounts?.length || 0) > 1 && $('#autoLoginInput').checked;
     return;
   }
-  const saved = await invokeTauri('get_saved_login');
   if (password) {
     await invokeTauri('save_game_login', { account, password });
-  } else if (saved?.account !== account) {
+  } else if (saved?.accounts?.some((name) => name.toLowerCase() === account.toLowerCase())) {
+    await invokeTauri('select_game_account', { account });
+  } else {
     throw new Error('Enter the password for this account.');
   }
   nextSettings.autoLogin = $('#autoLoginInput').checked;
 }
+
+// Home's account picker: the saved accounts, plus a way to add one. Play logs in with the chosen one.
+async function refreshAccounts() {
+  const saved = await invokeTauri('get_saved_login').catch(() => null);
+  const accounts = saved?.accounts || [];
+  $('#accountPicker').hidden = accounts.length === 0;
+  const select = $('#accountSelect');
+  select.replaceChildren(...[...accounts, ''].map((name) => {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name || 'Add account…';
+    return option;
+  }));
+  select.value = saved?.account || '';
+}
+
+$('#accountSelect').addEventListener('change', async () => {
+  const account = $('#accountSelect').value;
+  if (!account) {
+    addingAccount = true;
+    await refreshAccounts();
+    openSettings();
+    return;
+  }
+  try {
+    await invokeTauri('select_game_account', { account });
+    showToast(appState.gameRunning ? `Account set to ${account}. It is used the next time you press Play.` : `Account set to ${account}.`);
+  } catch (error) {
+    showToast(String(error), 5200);
+  }
+  await refreshAccounts();
+});
 
 // Files too big for the launcher (manifest manualUrl): links to download them by hand.
 function showManualDownloads() {

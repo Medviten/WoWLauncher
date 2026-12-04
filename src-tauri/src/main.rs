@@ -3522,6 +3522,7 @@ fn main() {
             default_install_path,
             login::get_saved_login,
             login::save_game_login,
+            login::select_game_account,
             login::clear_game_login,
             choose_install_directory,
             launch_game,

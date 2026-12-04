@@ -126,7 +126,7 @@ If the download is very slow, have them run `tailscale ping gai1gai1`. "via DERP
 
 - `WowClient64.exe` replaces `Wow.exe`.
 - A first-run screen (`ui/whe.js`) replaces the sign-in wall, and installing and updating start without being asked.
-- Saved logins are encrypted with Windows DPAPI (`src-tauri/src/login.rs`) and passed to the client as `-login`/`-password`. Other programs running on that PC can read a process's command line, so don't reuse an important password.
+- Saved logins are encrypted with Windows DPAPI (`src-tauri/src/login.rs`) and passed to the client as `-login`/`-password`. Several accounts can be saved (Settings adds one when you type a new name and password); the Account picker on Home chooses which one Play uses. Other programs running on that PC can read a process's command line, so don't reuse an important password.
 - Community, friends, armory, database, stats and the account page are hidden by `ui/whe.css`, because they need Esteria's closed-source social service or `mod-launcher-api`. Their code is still there, which keeps upstream merges simple.
 - Manifests gain a `prune` list (`stale_files` in `main.rs`).
 - Manifest files can carry `ifMissing`: present files are kept without a hash check (`file_matches` in `main.rs`).

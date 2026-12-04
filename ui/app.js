@@ -2098,7 +2098,7 @@ $('#saveSettingsButton').addEventListener('click', async () => {
     closeSettings();
     setUpdateStatus(appState.settings.gamePath ? 'Checking install…' : 'Select install location');
     updatePlayState();
-    await Promise.all([refreshRealmStatus(), refreshServerStatus(), refreshRealms(), refreshNews(), refreshSocialSnapshot()]);
+    await Promise.all([refreshRealmStatus(), refreshServerStatus(), refreshRealms(), refreshAccounts(), refreshNews(), refreshSocialSnapshot()]);
     await verifyInstallation({ silent: true });
     if (appState.settings.autoUpdateAddons) await autoUpdateManagedAddons({ silent: true });
     if (appState.showingAddons) await refreshAddons();
@@ -3023,6 +3023,7 @@ async function initializeDesktopState() {
       refreshGamePresence(),
       refreshRealmStatus(),
       refreshRealms(),
+      refreshAccounts(),
       refreshServerStatus(),
       refreshSocialSnapshot(),
       refreshNews(),
