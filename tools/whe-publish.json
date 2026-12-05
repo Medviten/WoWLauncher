@@ -7,13 +7,16 @@
   "realms": [
     {
       "name": "War",
+      "port": 8086,
       "description": "The stable realm, usually online"
     },
     {
-      "name": "Peace"
+      "name": "Peace",
+      "port": 8087
     },
     {
       "name": "256-bit",
+      "port": 8089,
       "description": "Test realm: every race, the Wandering Isle, Pandaria and Exile's Reach"
     }
   ],

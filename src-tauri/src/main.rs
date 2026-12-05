@@ -348,6 +348,9 @@ struct ManifestRealm {
     name: String,
     #[serde(default)]
     description: Option<String>,
+    /// The realm's world server port on realmHost; the launcher's status lights probe it.
+    #[serde(default)]
+    port: Option<u16>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -455,6 +458,16 @@ struct RealmStatus {
     online: bool,
     host: String,
     port: u16,
+    detail: String,
+    /// One light per manifest realm that gives a port.
+    realms: Vec<RealmLight>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct RealmLight {
+    name: String,
+    online: bool,
     detail: String,
 }
 
@@ -2964,30 +2977,50 @@ async fn fetch_realms(settings: LauncherSettings) -> Result<Vec<ManifestRealm>, 
         .collect())
 }
 
+async fn probe_tcp(address: &str) -> Result<(), String> {
+    match timeout(Duration::from_secs(2), TcpStream::connect(address)).await {
+        Ok(Ok(_)) => Ok(()),
+        Ok(Err(error)) => Err(error.to_string()),
+        Err(_) => Err("Connection timed out.".to_string()),
+    }
+}
+
+/// Probes the login server, then each manifest realm's world port at the same time. A realm is up only when
+/// both answer: an open port means its worldserver is running, not that it has finished loading.
 #[tauri::command]
 async fn check_realm(settings: LauncherSettings) -> RealmStatus {
     let host = settings.realm_host.trim().to_string();
     let port = settings.realm_port;
-    let address = format!("{host}:{port}");
-    match timeout(Duration::from_secs(2), TcpStream::connect(&address)).await {
-        Ok(Ok(_)) => RealmStatus {
-            online: true,
-            host,
-            port,
-            detail: "Realm endpoint accepted a connection.".to_string(),
+    let login = probe_tcp(&format!("{host}:{port}")).await;
+    let realms = fetch_realms(settings.clone()).await.unwrap_or_default();
+    let probes = realms.iter().filter_map(|realm| {
+        let world_port = realm.port?;
+        let (host, login) = (&host, &login);
+        Some(async move {
+            let world = match login {
+                Ok(()) => probe_tcp(&format!("{host}:{world_port}")).await,
+                Err(_) => Err("Login server unreachable.".to_string()),
+            };
+            RealmLight {
+                name: realm.name.clone(),
+                online: world.is_ok(),
+                detail: match world {
+                    Ok(()) => format!("{host}:{world_port} accepted a connection."),
+                    Err(error) => format!("{host}:{world_port} · {error}"),
+                },
+            }
+        })
+    });
+    let realms = futures_util::future::join_all(probes).await;
+    RealmStatus {
+        online: login.is_ok(),
+        host,
+        port,
+        detail: match login {
+            Ok(()) => "Realm endpoint accepted a connection.".to_string(),
+            Err(error) => error,
         },
-        Ok(Err(error)) => RealmStatus {
-            online: false,
-            host,
-            port,
-            detail: error.to_string(),
-        },
-        Err(_) => RealmStatus {
-            online: false,
-            host,
-            port,
-            detail: "Connection timed out.".to_string(),
-        },
+        realms,
     }
 }
 

@@ -2113,7 +2113,8 @@ async function refreshRealmStatus() {
   const text = $('#realmStatusText');
   badge.classList.remove('is-offline');
   badge.classList.add('is-checking');
-  text.textContent = 'Checking realm…';
+  // Keep the realm list while re-checking so it doesn't jump.
+  if (!badge.classList.contains('has-lights')) text.textContent = 'Checking realms…';
 
   if (!desktopAvailable()) {
     badge.classList.remove('is-checking');
@@ -2124,21 +2125,41 @@ async function refreshRealmStatus() {
 
   try {
     const result = await invokeTauri('check_realm', { settings: appState.settings });
+    const lights = Array.isArray(result.realms) ? result.realms : [];
     badge.classList.remove('is-checking');
     badge.classList.toggle('is-offline', !result.online);
-    text.textContent = result.online ? 'Realm online' : 'Realm offline · is Tailscale on?';
-    badge.title = `${result.host}:${result.port} · ${result.detail}`;
+    badge.title = `Login server ${result.host}:${result.port} · ${result.detail}`;
+    if (lights.length) {
+      // One light per realm that the manifest gives a port for.
+      badge.classList.add('has-lights');
+      text.replaceChildren(...lights.map((realm) => {
+        const row = document.createElement('span');
+        row.className = `realm-light${realm.online ? '' : ' is-offline'}`;
+        row.title = realm.detail;
+        const dot = document.createElement('span');
+        dot.className = 'status-dot';
+        row.append(dot, document.createTextNode(realm.name));
+        return row;
+      }));
+      badge.dataset.summary = lights.map((realm) => `${realm.name} ${realm.online ? 'online' : 'offline'}`).join(' · ')
+        + (result.online ? '' : ' · is Tailscale on?');
+    } else {
+      badge.classList.remove('has-lights');
+      text.textContent = result.online ? 'Login server online' : 'Login server offline · is Tailscale on?';
+      badge.dataset.summary = text.textContent;
+    }
   } catch (error) {
-    badge.classList.remove('is-checking');
+    badge.classList.remove('is-checking', 'has-lights');
     badge.classList.add('is-offline');
     text.textContent = 'Realm status unavailable';
     badge.title = String(error);
+    badge.dataset.summary = text.textContent;
   }
 }
 
 $('#realmStatus').addEventListener('click', async () => {
   await refreshRealmStatus();
-  showToast($('#realmStatusText').textContent);
+  showToast($('#realmStatus').dataset.summary || $('#realmStatusText').textContent);
 });
 
 async function verifyInstallation({ silent = false } = {}) {
