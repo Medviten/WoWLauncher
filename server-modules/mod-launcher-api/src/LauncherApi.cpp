@@ -40,6 +40,9 @@
 #include <thread>
 #include <vector>
 #include <unordered_map>
+#ifndef _WIN32
+#include <sys/socket.h>
+#endif
 
 namespace
 {
@@ -190,6 +193,10 @@ namespace
             if (acceptor_)
             {
                 boost::system::error_code ignored;
+#ifndef _WIN32
+                // close() alone doesn't wake the listener blocked in accept() on Linux, so join() below hung shutdown
+                ::shutdown(acceptor_->native_handle(), SHUT_RDWR);
+#endif
                 acceptor_->close(ignored);
             }
             if (listener_.joinable())
