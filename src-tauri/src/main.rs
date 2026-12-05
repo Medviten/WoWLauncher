@@ -20,7 +20,6 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{Emitter, Manager};
 use tauri_plugin_updater::UpdaterExt;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::TcpStream;
 use tokio::time::timeout;
 use url::Url;
 
@@ -2977,12 +2976,19 @@ async fn fetch_realms(settings: LauncherSettings) -> Result<Vec<ManifestRealm>, 
         .collect())
 }
 
+/// A blocking connect on its own thread: the async workers can be busy hashing client files, and a probe
+/// waiting on them timed out against a server that answers in milliseconds.
 async fn probe_tcp(address: &str) -> Result<(), String> {
-    match timeout(Duration::from_secs(2), TcpStream::connect(address)).await {
-        Ok(Ok(_)) => Ok(()),
-        Ok(Err(error)) => Err(error.to_string()),
-        Err(_) => Err("Connection timed out.".to_string()),
-    }
+    let address = address.to_string();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut addrs = std::net::ToSocketAddrs::to_socket_addrs(&address).map_err(|error| error.to_string())?;
+        let addr = addrs.next().ok_or_else(|| format!("{address} did not resolve."))?;
+        std::net::TcpStream::connect_timeout(&addr, Duration::from_secs(3))
+            .map(|_| ())
+            .map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 /// Probes the login server, then each manifest realm's world port at the same time. A realm is up only when
