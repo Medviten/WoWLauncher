@@ -221,6 +221,132 @@
       "paths": [
         "Data/patch-ER.MPQ"
       ]
+    },
+    {
+      "id": "cata-world",
+      "title": "Cataclysm world",
+      "logo": "cata",
+      "description": "The Cataclysm terrain phase of Eastern Kingdoms and Kalimdor.",
+      "paths": [
+        "Data/patch-CataWorld.MPQ"
+      ]
+    },
+    {
+      "id": "isle-of-thunder",
+      "title": "Isle of Thunder",
+      "logo": "mop",
+      "description": "Terrain and buildings of the Isle of Thunder.",
+      "paths": [
+        "Data/patch-IsleOfThunder.MPQ"
+      ]
+    },
+    {
+      "id": "draenor",
+      "title": "Draenor",
+      "logo": "wod",
+      "description": "Terrain and buildings of Draenor.",
+      "paths": [
+        "Data/patch-Draenor.MPQ"
+      ]
+    },
+    {
+      "id": "broken-isles",
+      "title": "Broken Isles",
+      "logo": "legion",
+      "description": "Terrain and buildings of the Broken Isles.",
+      "paths": [
+        "Data/patch-BrokenIsles.MPQ"
+      ]
+    },
+    {
+      "id": "argus",
+      "title": "Argus",
+      "logo": "legion",
+      "description": "Terrain and buildings of Argus.",
+      "paths": [
+        "Data/patch-Argus.MPQ"
+      ]
+    },
+    {
+      "id": "kul-tiras",
+      "title": "Kul Tiras",
+      "logo": "bfa",
+      "description": "Terrain and buildings of Kul Tiras.",
+      "paths": [
+        "Data/patch-KulTiras.MPQ"
+      ]
+    },
+    {
+      "id": "zandalar",
+      "title": "Zandalar",
+      "logo": "bfa",
+      "description": "Terrain and buildings of Zandalar.",
+      "paths": [
+        "Data/patch-Zandalar.MPQ"
+      ]
+    },
+    {
+      "id": "nazjatar",
+      "title": "Nazjatar",
+      "logo": "bfa",
+      "description": "Terrain and buildings of Nazjatar.",
+      "paths": [
+        "Data/patch-Nazjatar.MPQ"
+      ]
+    },
+    {
+      "id": "dragon-isles",
+      "title": "Dragon Isles",
+      "logo": "dragonflight",
+      "description": "Terrain and buildings of the Dragon Isles.",
+      "paths": [
+        "Data/patch-DragonIsles.MPQ"
+      ]
+    },
+    {
+      "id": "khaz-algar",
+      "title": "Khaz Algar",
+      "logo": "tww",
+      "description": "Terrain and buildings of Khaz Algar.",
+      "paths": [
+        "Data/patch-KhazAlgar.MPQ"
+      ]
+    },
+    {
+      "id": "harandar",
+      "title": "Harandar",
+      "logo": "midnight",
+      "description": "Terrain and buildings of Harandar, east of Eversong.",
+      "paths": [
+        "Data/patch-Harandar.MPQ"
+      ]
+    },
+    {
+      "id": "zephras-isle",
+      "title": "Zephra's Isle",
+      "logo": "worgoblin",
+      "description": "Terrain and buildings of Zephra's Isle.",
+      "paths": [
+        "Data/patch-ZephrasIsle.MPQ"
+      ]
+    },
+    {
+      "id": "turtle-world",
+      "title": "Turtle World",
+      "logo": "worgoblin",
+      "description": "Terrain of the Turtle World phase.",
+      "paths": [
+        "Data/patch-TurtleWorld.MPQ"
+      ]
+    },
+    {
+      "id": "seamless",
+      "title": "Seamless seas",
+      "logo": "worgoblin",
+      "description": "The sea maps that join the continents, so you can sail or swim from one to the next without a loading screen.",
+      "paths": [
+        "Data/patch-Seamless.MPQ"
+      ]
     }
   ]
 }
