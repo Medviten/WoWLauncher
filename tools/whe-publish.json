@@ -226,7 +226,8 @@
       "id": "cata-world",
       "title": "Cataclysm world",
       "logo": "cata",
-      "description": "The Cataclysm terrain phase of Eastern Kingdoms and Kalimdor.",
+      "optional": true,
+      "description": "The Cataclysm terrain phase of Eastern Kingdoms and Kalimdor. Without it, the phase shows no ground.",
       "paths": [
         "Data/patch-CataWorld.MPQ"
       ]
@@ -235,7 +236,8 @@
       "id": "isle-of-thunder",
       "title": "Isle of Thunder",
       "logo": "mop",
-      "description": "Terrain and buildings of the Isle of Thunder.",
+      "optional": true,
+      "description": "Terrain and buildings of the Isle of Thunder. Without it, the place is empty when you get there.",
       "paths": [
         "Data/patch-IsleOfThunder.MPQ"
       ]
@@ -244,7 +246,8 @@
       "id": "draenor",
       "title": "Draenor",
       "logo": "wod",
-      "description": "Terrain and buildings of Draenor.",
+      "optional": true,
+      "description": "Terrain and buildings of Draenor. Without it, the place is empty when you get there.",
       "paths": [
         "Data/patch-Draenor.MPQ"
       ]
@@ -253,7 +256,8 @@
       "id": "broken-isles",
       "title": "Broken Isles",
       "logo": "legion",
-      "description": "Terrain and buildings of the Broken Isles.",
+      "optional": true,
+      "description": "Terrain and buildings of the Broken Isles. Without it, the place is empty when you get there.",
       "paths": [
         "Data/patch-BrokenIsles.MPQ"
       ]
@@ -262,7 +266,8 @@
       "id": "argus",
       "title": "Argus",
       "logo": "legion",
-      "description": "Terrain and buildings of Argus.",
+      "optional": true,
+      "description": "Terrain and buildings of Argus. Without it, the place is empty when you get there.",
       "paths": [
         "Data/patch-Argus.MPQ"
       ]
@@ -271,7 +276,8 @@
       "id": "kul-tiras",
       "title": "Kul Tiras",
       "logo": "bfa",
-      "description": "Terrain and buildings of Kul Tiras.",
+      "optional": true,
+      "description": "Terrain and buildings of Kul Tiras. Without it, the place is empty when you get there.",
       "paths": [
         "Data/patch-KulTiras.MPQ"
       ]
@@ -280,7 +286,8 @@
       "id": "zandalar",
       "title": "Zandalar",
       "logo": "bfa",
-      "description": "Terrain and buildings of Zandalar.",
+      "optional": true,
+      "description": "Terrain and buildings of Zandalar. Without it, the place is empty when you get there.",
       "paths": [
         "Data/patch-Zandalar.MPQ"
       ]
@@ -289,7 +296,8 @@
       "id": "nazjatar",
       "title": "Nazjatar",
       "logo": "bfa",
-      "description": "Terrain and buildings of Nazjatar.",
+      "optional": true,
+      "description": "Terrain and buildings of Nazjatar. Without it, the place is empty when you get there.",
       "paths": [
         "Data/patch-Nazjatar.MPQ"
       ]
@@ -298,7 +306,8 @@
       "id": "dragon-isles",
       "title": "Dragon Isles",
       "logo": "dragonflight",
-      "description": "Terrain and buildings of the Dragon Isles.",
+      "optional": true,
+      "description": "Terrain and buildings of the Dragon Isles. Without it, the place is empty when you get there.",
       "paths": [
         "Data/patch-DragonIsles.MPQ"
       ]
@@ -307,7 +316,8 @@
       "id": "khaz-algar",
       "title": "Khaz Algar",
       "logo": "tww",
-      "description": "Terrain and buildings of Khaz Algar.",
+      "optional": true,
+      "description": "Terrain and buildings of Khaz Algar. Without it, the place is empty when you get there.",
       "paths": [
         "Data/patch-KhazAlgar.MPQ"
       ]
@@ -316,7 +326,8 @@
       "id": "harandar",
       "title": "Harandar",
       "logo": "midnight",
-      "description": "Terrain and buildings of Harandar, east of Eversong.",
+      "optional": true,
+      "description": "Terrain and buildings of Harandar, east of Eversong. Without it, the place is empty when you get there.",
       "paths": [
         "Data/patch-Harandar.MPQ"
       ]
@@ -325,7 +336,8 @@
       "id": "zephras-isle",
       "title": "Zephra's Isle",
       "logo": "worgoblin",
-      "description": "Terrain and buildings of Zephra's Isle.",
+      "optional": true,
+      "description": "Terrain and buildings of Zephra's Isle. Without it, the place is empty when you get there.",
       "paths": [
         "Data/patch-ZephrasIsle.MPQ"
       ]
@@ -334,7 +346,8 @@
       "id": "turtle-world",
       "title": "Turtle World",
       "logo": "worgoblin",
-      "description": "Terrain of the Turtle World phase.",
+      "optional": true,
+      "description": "Terrain of the Turtle World phase. Without it, the phase shows no ground.",
       "paths": [
         "Data/patch-TurtleWorld.MPQ"
       ]
