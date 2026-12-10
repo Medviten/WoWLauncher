@@ -262,7 +262,7 @@ async function loadManifestPatches() {
 }
 
 // The expansion that first added the patch's content (manifest "logo"); images ship with the launcher.
-const PATCH_LOGOS = ['bfa', 'cata', 'dragonflight', 'forever', 'legion', 'maelstrom', 'midnight', 'mop', 'shadowlands', 'tww', 'wod', 'worgoblin', 'wotlk'];
+const PATCH_LOGOS = ['bfa', 'cata', 'dragonflight', 'forever', 'legion', 'maelstrom', 'midnight', 'mop', 'shadowlands', 'turtle', 'tww', 'wod', 'worgoblin', 'wotlk'];
 
 function patchLogo(patch, className) {
   if (!PATCH_LOGOS.includes(patch.logo)) return null;

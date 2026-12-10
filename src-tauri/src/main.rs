@@ -332,7 +332,7 @@ struct ManifestPatch {
     /// Data/tmpstore, so the player can keep it without loading it (the 2010 patch).
     #[serde(default)]
     switchable: bool,
-    /// Expansion logo shown on the Patches page: the name of an image in ui/logos (bfa, cata, dragonflight, forever, legion, maelstrom, midnight, mop, shadowlands, tww, wod, worgoblin, wotlk).
+    /// Expansion logo shown on the Patches page: the name of an image in ui/logos (bfa, cata, dragonflight, forever, legion, maelstrom, midnight, mop, shadowlands, turtle, tww, wod, worgoblin, wotlk).
     #[serde(default)]
     logo: Option<String>,
     /// Files that belong to this patch only. Listed here instead of the manifest's files, so launchers from before

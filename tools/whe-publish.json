@@ -345,7 +345,7 @@
     {
       "id": "turtle-world",
       "title": "Turtle World",
-      "logo": "worgoblin",
+      "logo": "turtle",
       "optional": true,
       "description": "Terrain of the Turtle World phase. Without it, the phase shows no ground.",
       "paths": [
