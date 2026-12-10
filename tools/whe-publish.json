@@ -335,7 +335,7 @@
     {
       "id": "zephras-isle",
       "title": "Zephra's Isle",
-      "logo": "worgoblin",
+      "logo": "forever",
       "optional": true,
       "description": "Terrain and buildings of Zephra's Isle. Without it, the place is empty when you get there.",
       "paths": [
