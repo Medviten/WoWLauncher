@@ -49,7 +49,12 @@
     "Data/patch-KhazAlgar.MPQ",
     "Data/patch-Harandar.MPQ",
     "Data/patch-ZephrasIsle.MPQ",
-    "Data/patch-TurtleWorld.MPQ"
+    "Data/patch-TurtleWorld.MPQ",
+    "Data/patch-Shadowlands.MPQ",
+    "Data/patch-Karesh.MPQ",
+    "Data/patch-SirenIsle.MPQ",
+    "Data/patch-Maelstrom.MPQ",
+    "Data/patch-RisenDepths.MPQ"
   ],
   "exclude": [
     "*.before-*",
@@ -100,7 +105,12 @@
     "Data/patch-KhazAlgar.MPQ",
     "Data/patch-Harandar.MPQ",
     "Data/patch-ZephrasIsle.MPQ",
-    "Data/patch-TurtleWorld.MPQ"
+    "Data/patch-TurtleWorld.MPQ",
+    "Data/patch-Shadowlands.MPQ",
+    "Data/patch-Karesh.MPQ",
+    "Data/patch-SirenIsle.MPQ",
+    "Data/patch-Maelstrom.MPQ",
+    "Data/patch-RisenDepths.MPQ"
   ],
   "loose": [
     "Data/patch-WHE.war.MPQ/DBFilesClient",
@@ -135,7 +145,12 @@
     "Data/patch-KhazAlgar.MPQ",
     "Data/patch-Harandar.MPQ",
     "Data/patch-ZephrasIsle.MPQ",
-    "Data/patch-TurtleWorld.MPQ"
+    "Data/patch-TurtleWorld.MPQ",
+    "Data/patch-Shadowlands.MPQ",
+    "Data/patch-Karesh.MPQ",
+    "Data/patch-SirenIsle.MPQ",
+    "Data/patch-Maelstrom.MPQ",
+    "Data/patch-RisenDepths.MPQ"
   ],
   "remove": [
     "Data/patch-OAMaps.MPQ",
@@ -389,6 +404,56 @@
       "description": "Terrain of the Turtle World phase. Without it, the phase shows no ground.",
       "paths": [
         "Data/patch-TurtleWorld.MPQ"
+      ]
+    },
+    {
+      "id": "shadowlands",
+      "title": "The Shadowlands",
+      "logo": "shadowlands",
+      "optional": true,
+      "description": "Terrain and buildings of the Shadowlands (Oribos, Bastion, Maldraxxus, Ardenweald, Revendreth, the Maw, Korthia), and its creatures' models. Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-Shadowlands.MPQ"
+      ]
+    },
+    {
+      "id": "karesh",
+      "title": "K'aresh",
+      "logo": "tww",
+      "optional": true,
+      "description": "Terrain and buildings of K'aresh. Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-Karesh.MPQ"
+      ]
+    },
+    {
+      "id": "siren-isle",
+      "title": "Siren Isle",
+      "logo": "tww",
+      "optional": true,
+      "description": "Terrain and buildings of Siren Isle, off Khaz Algar. Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-SirenIsle.MPQ"
+      ]
+    },
+    {
+      "id": "maelstrom",
+      "title": "The Maelstrom",
+      "logo": "maelstrom",
+      "optional": true,
+      "description": "Creatures and props of the Maelstrom. Without it, they show as boxes or not at all.",
+      "paths": [
+        "Data/patch-Maelstrom.MPQ"
+      ]
+    },
+    {
+      "id": "risen-depths",
+      "title": "Risen Depths",
+      "logo": "worgoblin",
+      "optional": true,
+      "description": "Terrain and buildings of the Risen Depths, in Kalimdor's north-eastern sea. Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-RisenDepths.MPQ"
       ]
     },
     {
