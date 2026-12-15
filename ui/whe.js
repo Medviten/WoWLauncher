@@ -263,7 +263,7 @@ async function loadManifestPatches() {
 }
 
 // The expansion that first added the patch's content (manifest "logo"); images ship with the launcher.
-const PATCH_LOGOS = ['bfa', 'cata', 'dragonflight', 'forever', 'legion', 'maelstrom', 'midnight', 'mop', 'shadowlands', 'turtle', 'tww', 'wod', 'worgoblin', 'wotlk'];
+const PATCH_LOGOS = ['bfa', 'cata', 'dragonflight', 'forever', 'legion', 'maelstrom', 'midnight', 'mop', 'shadowlands', 'sirus', 'turtle', 'tww', 'wod', 'worgoblin', 'wotlk'];
 
 // Patch groups by logo: WHE, Open Azeroth, the expansions in release order, then custom worlds alphabetically.
 const LOGO_ORDER = ['worgoblin', 'maelstrom', 'wotlk', 'cata', 'mop', 'wod', 'legion', 'bfa', 'shadowlands',

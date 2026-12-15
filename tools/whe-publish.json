@@ -217,16 +217,6 @@
       ]
     },
     {
-      "id": "risen-depths",
-      "title": "Risen Depths",
-      "logo": "worgoblin",
-      "optional": true,
-      "description": "Terrain and buildings of the Risen Depths, in Kalimdor's north-eastern sea. Without it, the place is empty when you get there.",
-      "paths": [
-        "Data/patch-RisenDepths.MPQ"
-      ]
-    },
-    {
       "id": "seamless",
       "title": "Seamless seas",
       "logo": "worgoblin",
@@ -463,6 +453,16 @@
       "description": "Terrain of the Turtle World phase. Without it, the phase shows no ground.",
       "paths": [
         "Data/patch-TurtleWorld.MPQ"
+      ]
+    },
+    {
+      "id": "risen-depths",
+      "title": "Risen Depths",
+      "logo": "sirus",
+      "optional": true,
+      "description": "Terrain and buildings of the Risen Depths, in Kalimdor's north-eastern sea. Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-RisenDepths.MPQ"
       ]
     }
   ]
