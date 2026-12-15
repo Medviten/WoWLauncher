@@ -197,16 +197,6 @@
       ]
     },
     {
-      "id": "retail",
-      "title": "Retail race files",
-      "logo": "bfa",
-      "optional": true,
-      "description": "Models and textures of the Mechagnome, Dracthyr, Haranir and Skyborne. Only needed on the 256-bit realm.",
-      "paths": [
-        "Data/Retail"
-      ]
-    },
-    {
       "id": "whe-sounds",
       "title": "WHE sounds",
       "logo": "worgoblin",
@@ -224,6 +214,25 @@
       "description": "The Goblin and Worgen movies and the MoP faction intros.",
       "paths": [
         "Data/patch-WHE-cinematics.MPQ"
+      ]
+    },
+    {
+      "id": "risen-depths",
+      "title": "Risen Depths",
+      "logo": "worgoblin",
+      "optional": true,
+      "description": "Terrain and buildings of the Risen Depths, in Kalimdor's north-eastern sea. Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-RisenDepths.MPQ"
+      ]
+    },
+    {
+      "id": "seamless",
+      "title": "Seamless seas",
+      "logo": "worgoblin",
+      "description": "The sea maps that join the continents, so you can sail or swim from one to the next without a loading screen.",
+      "paths": [
+        "Data/patch-Seamless.MPQ"
       ]
     },
     {
@@ -256,6 +265,26 @@
       ]
     },
     {
+      "id": "cata-world",
+      "title": "Cataclysm world",
+      "logo": "cata",
+      "optional": true,
+      "description": "The Cataclysm terrain phase of Eastern Kingdoms and Kalimdor. Without it, the phase shows no ground.",
+      "paths": [
+        "Data/patch-CataWorld.MPQ"
+      ]
+    },
+    {
+      "id": "maelstrom",
+      "title": "The Maelstrom",
+      "logo": "cata",
+      "optional": true,
+      "description": "Creatures and props of the Maelstrom. Without it, they show as boxes or not at all.",
+      "paths": [
+        "Data/patch-Maelstrom.MPQ"
+      ]
+    },
+    {
       "id": "mop",
       "title": "Wandering Isle and Pandaria",
       "logo": "mop",
@@ -264,26 +293,6 @@
       "paths": [
         "Data/patch-MoP.MPQ",
         "Data/patch-MoP-Pandaria.MPQ"
-      ]
-    },
-    {
-      "id": "exiles-reach",
-      "title": "Exile's Reach",
-      "logo": "shadowlands",
-      "optional": true,
-      "description": "Only needed to go to Exile's Reach and Darkmaul Citadel (256-bit realm).",
-      "paths": [
-        "Data/patch-ER.MPQ"
-      ]
-    },
-    {
-      "id": "cata-world",
-      "title": "Cataclysm world",
-      "logo": "cata",
-      "optional": true,
-      "description": "The Cataclysm terrain phase of Eastern Kingdoms and Kalimdor. Without it, the phase shows no ground.",
-      "paths": [
-        "Data/patch-CataWorld.MPQ"
       ]
     },
     {
@@ -327,6 +336,16 @@
       ]
     },
     {
+      "id": "retail",
+      "title": "Retail race files",
+      "logo": "bfa",
+      "optional": true,
+      "description": "Models and textures of the Mechagnome, Dracthyr, Haranir and Skyborne. Only needed on the 256-bit realm.",
+      "paths": [
+        "Data/Retail"
+      ]
+    },
+    {
       "id": "kul-tiras",
       "title": "Kul Tiras",
       "logo": "bfa",
@@ -357,6 +376,26 @@
       ]
     },
     {
+      "id": "exiles-reach",
+      "title": "Exile's Reach",
+      "logo": "shadowlands",
+      "optional": true,
+      "description": "Only needed to go to Exile's Reach and Darkmaul Citadel (256-bit realm).",
+      "paths": [
+        "Data/patch-ER.MPQ"
+      ]
+    },
+    {
+      "id": "shadowlands",
+      "title": "The Shadowlands",
+      "logo": "shadowlands",
+      "optional": true,
+      "description": "Terrain and buildings of the Shadowlands (Oribos, Bastion, Maldraxxus, Ardenweald, Revendreth, the Maw, Korthia), and its creatures' models. Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-Shadowlands.MPQ"
+      ]
+    },
+    {
       "id": "dragon-isles",
       "title": "Dragon Isles",
       "logo": "dragonflight",
@@ -374,6 +413,26 @@
       "description": "Terrain and buildings of Khaz Algar. Without it, the place is empty when you get there.",
       "paths": [
         "Data/patch-KhazAlgar.MPQ"
+      ]
+    },
+    {
+      "id": "karesh",
+      "title": "K'aresh",
+      "logo": "tww",
+      "optional": true,
+      "description": "Terrain and buildings of K'aresh. Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-Karesh.MPQ"
+      ]
+    },
+    {
+      "id": "siren-isle",
+      "title": "Siren Isle",
+      "logo": "tww",
+      "optional": true,
+      "description": "Terrain and buildings of Siren Isle, off Khaz Algar. Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-SirenIsle.MPQ"
       ]
     },
     {
@@ -404,65 +463,6 @@
       "description": "Terrain of the Turtle World phase. Without it, the phase shows no ground.",
       "paths": [
         "Data/patch-TurtleWorld.MPQ"
-      ]
-    },
-    {
-      "id": "shadowlands",
-      "title": "The Shadowlands",
-      "logo": "shadowlands",
-      "optional": true,
-      "description": "Terrain and buildings of the Shadowlands (Oribos, Bastion, Maldraxxus, Ardenweald, Revendreth, the Maw, Korthia), and its creatures' models. Without it, the place is empty when you get there.",
-      "paths": [
-        "Data/patch-Shadowlands.MPQ"
-      ]
-    },
-    {
-      "id": "karesh",
-      "title": "K'aresh",
-      "logo": "tww",
-      "optional": true,
-      "description": "Terrain and buildings of K'aresh. Without it, the place is empty when you get there.",
-      "paths": [
-        "Data/patch-Karesh.MPQ"
-      ]
-    },
-    {
-      "id": "siren-isle",
-      "title": "Siren Isle",
-      "logo": "tww",
-      "optional": true,
-      "description": "Terrain and buildings of Siren Isle, off Khaz Algar. Without it, the place is empty when you get there.",
-      "paths": [
-        "Data/patch-SirenIsle.MPQ"
-      ]
-    },
-    {
-      "id": "maelstrom",
-      "title": "The Maelstrom",
-      "logo": "maelstrom",
-      "optional": true,
-      "description": "Creatures and props of the Maelstrom. Without it, they show as boxes or not at all.",
-      "paths": [
-        "Data/patch-Maelstrom.MPQ"
-      ]
-    },
-    {
-      "id": "risen-depths",
-      "title": "Risen Depths",
-      "logo": "worgoblin",
-      "optional": true,
-      "description": "Terrain and buildings of the Risen Depths, in Kalimdor's north-eastern sea. Without it, the place is empty when you get there.",
-      "paths": [
-        "Data/patch-RisenDepths.MPQ"
-      ]
-    },
-    {
-      "id": "seamless",
-      "title": "Seamless seas",
-      "logo": "worgoblin",
-      "description": "The sea maps that join the continents, so you can sail or swim from one to the next without a loading screen.",
-      "paths": [
-        "Data/patch-Seamless.MPQ"
       ]
     }
   ]

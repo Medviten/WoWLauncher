@@ -256,13 +256,23 @@ async function loadManifestPatches() {
       console.warn('Could not load the patch list', error);
     }
   }
-  manifestPatches.sort((a, b) => Number(Boolean(b.switchable)) - Number(Boolean(a.switchable)));
+  manifestPatches.sort((a, b) => Number(Boolean(b.switchable)) - Number(Boolean(a.switchable))
+    || logoRank(a) - logoRank(b));
   renderPatches();
   renderPatchSwitch();
 }
 
 // The expansion that first added the patch's content (manifest "logo"); images ship with the launcher.
 const PATCH_LOGOS = ['bfa', 'cata', 'dragonflight', 'forever', 'legion', 'maelstrom', 'midnight', 'mop', 'shadowlands', 'turtle', 'tww', 'wod', 'worgoblin', 'wotlk'];
+
+// Patch groups by logo: WHE, Open Azeroth, the expansions in release order, then custom worlds alphabetically.
+const LOGO_ORDER = ['worgoblin', 'maelstrom', 'wotlk', 'cata', 'mop', 'wod', 'legion', 'bfa', 'shadowlands',
+  'dragonflight', 'tww', 'midnight', 'forever', 'turtle'];
+
+function logoRank(patch) {
+  const rank = LOGO_ORDER.indexOf(patch.logo);
+  return rank < 0 ? LOGO_ORDER.length : rank;
+}
 
 function patchLogo(patch, className) {
   if (!PATCH_LOGOS.includes(patch.logo)) return null;
