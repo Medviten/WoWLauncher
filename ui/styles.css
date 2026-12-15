@@ -249,7 +249,8 @@ button { color: inherit; }
 .news-card p { margin: 8px 0 0; color: #919aa6; font-size: 12px; line-height: 1.45; }
 .feed-section { padding-bottom: 40px; }
 .feed-list { border-top: 1px solid #2b3037; }
-.addons-section { padding: 30px 34px 44px; min-height: 100%; background: #171b21; }
+/* The list and the detail scroll separately, so a pick far down the list still shows its detail. */
+.addons-section { display: flex; flex-direction: column; height: 100%; padding: 30px 34px 0; background: #171b21; }
 .addons-section[hidden] { display: none; }
 .addons-toolbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid #2d333b; }
 .addons-toolbar h2 { margin: 0 0 6px; font-size: 22px; }
@@ -258,8 +259,8 @@ button { color: inherit; }
 .addons-toolbar-actions button { height: 34px; padding: 0 12px; border: 1px solid #444b55; border-radius: 3px; background: #292f36; color: #d1d6dc; cursor: pointer; }
 .addons-toolbar-actions button:hover { background: #323943; }
 .addons-empty { padding: 28px 0; color: #89939f; font-size: 13px; }
-.addons-body { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; padding-top: 18px; }
-.addons-list { display: flex; flex-direction: column; gap: 2px; }
+.addons-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; padding-top: 18px; }
+.addons-list { display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow-y: auto; padding-bottom: 44px; }
 .addon-row { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 12px; border: 1px solid transparent; border-radius: 3px; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
 .addon-row:hover { background: #20252c; }
 .addon-row.is-selected { border-color: #3d444e; background: #242a32; }
@@ -267,7 +268,7 @@ button { color: inherit; }
 .addon-state { color: #77818d; font-size: 10px; }
 .addon-state.is-installed { color: #7fae7a; }
 .addon-state.is-update { color: #d6a85c; }
-.addon-detail { min-width: 0; }
+.addon-detail { min-width: 0; min-height: 0; overflow-y: auto; padding-bottom: 44px; }
 .addon-detail[hidden] { display: none; }
 .addon-detail h3 { margin: 0 0 6px; font-size: 20px; color: #e3e6ea; }
 .addon-meta { margin-bottom: 14px; color: #77818d; font-size: 11px; }
