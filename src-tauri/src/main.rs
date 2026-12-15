@@ -1131,19 +1131,62 @@ fn parse_resource_origin(source: &str) -> Result<ResourceOrigin, String> {
     Ok(ResourceOrigin::Local(PathBuf::from(trimmed)))
 }
 
+/// Client for manifests, catalogs and news. Timeouts so a dead or stalled connection fails ("Server unreachable")
+/// instead of hanging; the read timeout is per read, so a slow download that keeps moving still finishes.
+fn text_client() -> &'static reqwest::Client {
+    static CLIENT: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
+    CLIENT.get_or_init(|| {
+        reqwest::Client::builder()
+            .connect_timeout(Duration::from_secs(15))
+            .read_timeout(Duration::from_secs(60))
+            .build()
+            .unwrap_or_default()
+    })
+}
+
+/// Last body and ETag per URL. Startup checks the manifest from several commands at once: they wait on one
+/// download, and later checks send If-None-Match and get a 304 instead of the whole manifest again.
+type CachedText = Arc<tokio::sync::Mutex<Option<(String, String)>>>;
+
+fn text_cache_slot(url: &str) -> CachedText {
+    static SLOTS: std::sync::OnceLock<Mutex<HashMap<String, CachedText>>> = std::sync::OnceLock::new();
+    let mut slots = SLOTS.get_or_init(Default::default).lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    slots.entry(url.to_string()).or_default().clone()
+}
+
+async fn fetch_remote_text(url: &Url) -> Result<String, String> {
+    let slot = text_cache_slot(url.as_str());
+    let mut cached = slot.lock().await;
+    let mut request = text_client().get(url.clone());
+    if let Some((etag, _)) = cached.as_ref() {
+        request = request.header(reqwest::header::IF_NONE_MATCH, etag.as_str());
+    }
+    let response = request.send().await.map_err(|error| format!("Could not request {url}: {error}"))?;
+    if response.status() == reqwest::StatusCode::NOT_MODIFIED {
+        if let Some((_, text)) = cached.as_ref() {
+            return Ok(text.clone());
+        }
+    }
+    let response = response
+        .error_for_status()
+        .map_err(|error| format!("Request failed for {url}: {error}"))?;
+    let etag = response
+        .headers()
+        .get(reqwest::header::ETAG)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_string);
+    let text = response
+        .text()
+        .await
+        .map_err(|error| format!("Could not read response from {url}: {error}"))?;
+    *cached = etag.map(|etag| (etag, text.clone()));
+    Ok(text)
+}
+
 async fn load_text_source(source: &str) -> Result<(String, ResourceOrigin), String> {
     let origin = parse_resource_origin(source)?;
     let text = match &origin {
-        ResourceOrigin::Remote(url) => reqwest::Client::new()
-            .get(url.clone())
-            .send()
-            .await
-            .map_err(|error| format!("Could not request {url}: {error}"))?
-            .error_for_status()
-            .map_err(|error| format!("Request failed for {url}: {error}"))?
-            .text()
-            .await
-            .map_err(|error| format!("Could not read response from {url}: {error}"))?,
+        ResourceOrigin::Remote(url) => fetch_remote_text(url).await?,
         ResourceOrigin::Local(path) => tokio::fs::read_to_string(path)
             .await
             .map_err(|error| format!("Could not read {}: {error}", path.display()))?,
@@ -2475,7 +2518,21 @@ async fn install_patch_file(
             .await
             .map_err(|error| format!("Could not create {}: {error}", parent.display()))?;
     }
-    if destination.exists() {
+    if destination.is_dir() {
+        // A patch that used to ship as a loose folder (Data/patch-X.MPQ/) and now ships as one archive. Only
+        // under Data, and only now that the archive is downloaded and verified, so the old copy stays until then.
+        let under_data = Path::new(&file.path)
+            .components()
+            .next()
+            .is_some_and(|part| part.as_os_str().eq_ignore_ascii_case("Data"));
+        if !under_data {
+            let _ = tokio::fs::remove_file(&temp_destination).await;
+            return Err(format!("{} is a folder where the client needs a file.", destination.display()));
+        }
+        tokio::fs::remove_dir_all(&destination)
+            .await
+            .map_err(|error| format!("Could not replace the folder {} (is the game running?): {error}", destination.display()))?;
+    } else if destination.exists() {
         tokio::fs::remove_file(&destination)
             .await
             .map_err(|error| format!("Could not replace {}: {error}", destination.display()))?;

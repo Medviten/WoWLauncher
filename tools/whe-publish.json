@@ -35,26 +35,9 @@
     "Data/patch-WHE.war.MPQ",
     "Data/patch-WHE.peace.MPQ",
     "Data/patch-WHE.256-bit.MPQ",
-    "Data/patch-MoP.MPQ",
-    "Data/patch-ER.MPQ",
-    "Data/patch-CataWorld.MPQ",
-    "Data/patch-IsleOfThunder.MPQ",
-    "Data/patch-Draenor.MPQ",
-    "Data/patch-BrokenIsles.MPQ",
-    "Data/patch-Argus.MPQ",
-    "Data/patch-KulTiras.MPQ",
-    "Data/patch-Zandalar.MPQ",
-    "Data/patch-Nazjatar.MPQ",
-    "Data/patch-DragonIsles.MPQ",
-    "Data/patch-KhazAlgar.MPQ",
-    "Data/patch-Harandar.MPQ",
-    "Data/patch-ZephrasIsle.MPQ",
-    "Data/patch-TurtleWorld.MPQ",
-    "Data/patch-Shadowlands.MPQ",
     "Data/patch-Karesh.MPQ",
     "Data/patch-SirenIsle.MPQ",
-    "Data/patch-Maelstrom.MPQ",
-    "Data/patch-RisenDepths.MPQ"
+    "Data/patch-Maelstrom.MPQ"
   ],
   "exclude": [
     "*.before-*",
@@ -82,15 +65,8 @@
     "vcruntime140_1.dll": "C:/Windows/System32/vcruntime140_1.dll",
     "Data/patch-Y2010.MPQ": "D:/wow-scratch/patch-Y2010.MPQ"
   },
-  "bundleRoots": [
-    "Data/patch-WHE.MPQ",
-    "Data/Retail/Pack",
-    "Data/Retail/ForeverPack",
-    "Data/enUS",
-    "Interface",
-    "Data/patch-WHE.war.MPQ",
-    "Data/patch-WHE.peace.MPQ",
-    "Data/patch-WHE.256-bit.MPQ",
+  "mpqBuild": "D:/GitHub/WHE-256-bit/tools/models/mpq_build.py",
+  "packed": [
     "Data/patch-MoP.MPQ",
     "Data/patch-ER.MPQ",
     "Data/patch-CataWorld.MPQ",
@@ -107,10 +83,20 @@
     "Data/patch-ZephrasIsle.MPQ",
     "Data/patch-TurtleWorld.MPQ",
     "Data/patch-Shadowlands.MPQ",
+    "Data/patch-RisenDepths.MPQ"
+  ],
+  "bundleRoots": [
+    "Data/patch-WHE.MPQ",
+    "Data/Retail/Pack",
+    "Data/Retail/ForeverPack",
+    "Data/enUS",
+    "Interface",
+    "Data/patch-WHE.war.MPQ",
+    "Data/patch-WHE.peace.MPQ",
+    "Data/patch-WHE.256-bit.MPQ",
     "Data/patch-Karesh.MPQ",
     "Data/patch-SirenIsle.MPQ",
-    "Data/patch-Maelstrom.MPQ",
-    "Data/patch-RisenDepths.MPQ"
+    "Data/patch-Maelstrom.MPQ"
   ],
   "loose": [
     "Data/patch-WHE.war.MPQ/DBFilesClient",

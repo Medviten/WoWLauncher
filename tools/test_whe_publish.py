@@ -26,5 +26,38 @@ class PlanBundles(unittest.TestCase):
         self.assertEqual(whe_publish.plan_bundles(entries, config), [("Data/Pack", None)])
 
 
+MPQ_BUILD = Path(r"D:/GitHub/WHE-256-bit/tools/models/mpq_build.py")
+
+
+@unittest.skipUnless(MPQ_BUILD.is_file(), "needs WHE-256-bit's mpq_build.py")
+class PackFolders(unittest.TestCase):
+    def test_folder_becomes_one_archive_and_is_reused(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as temp:
+            client, stage = Path(temp) / "client", Path(temp) / "stage"
+            folder = client / "Data" / "patch-T.MPQ" / "World"
+            folder.mkdir(parents=True)
+            (folder / "a.adt").write_bytes(b"abc" * 5000)
+            (folder / "Thumbs.db").write_bytes(b"junk")
+            stage.mkdir()
+            config = {"packed": ["Data/patch-T.MPQ"], "folders": [], "mpqBuild": str(MPQ_BUILD), "exclude": ["Thumbs.db"]}
+
+            def run():
+                selected = whe_publish.select_files(client, config)
+                entries = whe_publish.hash_files(selected, stage / "hash-cache.json")
+                urls = whe_publish.pack_folders(client, config, entries, selected, stage, False)
+                return entries, urls
+
+            entries, urls = run()
+            self.assertEqual(list(entries), ["Data/patch-T.MPQ"])
+            archive = stage / urls["Data/patch-T.MPQ"]
+            self.assertTrue(archive.is_file())
+            built = archive.stat().st_mtime_ns
+            entries_again, urls_again = run()
+            self.assertEqual(urls_again, urls)
+            self.assertEqual(archive.stat().st_mtime_ns, built)
+            self.assertEqual(entries_again, entries)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Publishes a WHE client to the launcher's file server.
 
-Hashes the files selected in whe-publish.json, zips stable folders into bundles, writes the manifest, and
-uploads through WSL rsync. Only changed files are sent, and the manifest goes last, so testers never see a
+Hashes the files selected in whe-publish.json, packs the "packed" folder patches into MPQ archives (rebuilt
+only when a file in them changed), zips stable folders into bundles, writes the manifest, and uploads through
+WSL rsync. Only changed files are sent, and the manifest goes last, so testers never see a
 manifest whose files are not on the server yet.
 
     python tools/whe_publish.py --dry-run     show what would ship
@@ -76,7 +77,7 @@ def select_files(client, config):
         for path in found:
             if path.is_file():
                 add(path)
-    for folder in config.get("folders", []):
+    for folder in config.get("folders", []) + config.get("packed", []):
         root = client / folder
         if not root.is_dir():
             raise SystemExit(f"Missing folder: {root}")
@@ -112,6 +113,58 @@ def hash_files(selected, cache_path):
             write_json(cache_path, fresh)
     write_json(cache_path, fresh)
     return entries
+
+
+def pack_folders(client, config, entries, selected, stage, dry_run):
+    """Builds each "packed" folder patch (Data/patch-X.MPQ/) into one MPQ archive with mpq_build.py, so the
+    manifest lists one file instead of tens of thousands. The archive is named after the hash of the folder's
+    files, so an unchanged folder reuses its archive. Replaces the folder's entries with the archive's in entries
+    and selected (in place); returns {archive path: url}."""
+    out_dir = stage / ".packed"
+    index_path = stage / "pack-index.json"
+    known = load_json(index_path, {})
+    keep = {}
+    urls = {}
+    # Junk the manifest leaves out (*.bk, Thumbs.db, ...) stays out of the archive: name patterns only.
+    skip = [p for p in config.get("exclude", []) if "/" not in p]
+    for folder in config.get("packed", []):
+        prefix = folder.lower() + "/"
+        members = sorted((e for e in entries.values() if e["path"].lower().startswith(prefix)), key=lambda e: e["path"])
+        if not members:
+            sys.exit(f"packed folder {folder} has no files")
+        description = "\n".join(f"{m['path'][len(prefix):]}\0{m['sha256']}" for m in members)
+        digest = hashlib.sha256(description.encode("utf-8")).hexdigest()
+        name = f"{PurePosixPath(folder).stem}-{digest[:16]}.MPQ"
+        target = out_dir / name
+        record = known.get(name)
+        fresh = record and target.is_file() and target.stat().st_size == record["size"]
+        print(f"  {folder}: {len(members)} files, {'unchanged' if fresh else 'to pack'}")
+        if dry_run:
+            continue
+        if not fresh:
+            out_dir.mkdir(exist_ok=True)
+            temporary = out_dir / (name + ".tmp")
+            tool = config["mpqBuild"]
+            source = str(client / folder)
+            started = time.time()
+            subprocess.run([sys.executable, "-I", tool, source, str(temporary), "--skip", *skip], check=True)
+            subprocess.run([sys.executable, "-I", tool, "--verify", source, str(temporary), "--skip", *skip], check=True)
+            record = {"sha256": sha256_file(temporary), "size": temporary.stat().st_size}
+            os.replace(temporary, target)
+            print(f"    packed in {time.time() - started:.0f} s: {record['size'] / 2**30:.2f} GiB")
+        keep[name] = record
+        for member in members:
+            del entries[member["path"]]
+            del selected[member["path"]]
+        entries[folder] = {"path": folder, "sha256": record["sha256"], "size": record["size"]}
+        selected[folder] = target
+        urls[folder] = f".packed/{name}"
+    if not dry_run:
+        for path in out_dir.glob("*") if out_dir.is_dir() else []:
+            if path.name not in keep:
+                path.unlink()
+        write_json(index_path, keep)
+    return urls
 
 
 def chunk_files(files, limit):
@@ -269,7 +322,7 @@ def rsync(*arguments):
     run(["rsync", "-rt", "--chmod=D755,F644", "--info=stats1", *arguments])
 
 
-def upload(config, client, stage, loose_files, extras_dir):
+def upload(config, client, stage, loose_files, extras_dir, packed):
     remote_host = config["sshHost"]
     root = config["remoteRoot"].rstrip("/")
     live = f"{root}/client/{config.get('channel', 'live')}"
@@ -290,9 +343,16 @@ def upload(config, client, stage, loose_files, extras_dir):
     if any(extras_dir.iterdir()):
         rsync(f"{wsl_path(extras_dir)}/", remote_live)
     rsync(f"{wsl_path(stage / '.bundles')}/", f"{remote_live}.bundles/")
-    # rsync renames into place, so this switch is atomic. Old bundles go only after it.
+    if packed:
+        rsync(f"{wsl_path(stage / '.packed')}/", f"{remote_live}.packed/")
+    # rsync renames into place, so this switch is atomic. Old bundles and archives go only after it.
     rsync(wsl_path(stage / "manifest.json"), f"{remote_live}manifest.json")
     rsync("--delete", f"{wsl_path(stage / '.bundles')}/", f"{remote_live}.bundles/")
+    if packed:
+        rsync("--delete", f"{wsl_path(stage / '.packed')}/", f"{remote_live}.packed/")
+        # Loose copies of folders that now ship packed (uploaded before they were); nothing points at them now.
+        folders = " ".join(f"'{live}/{folder}'" for folder in packed)
+        run(["ssh", remote_host, f"for d in {folders}; do if [ -d \"$d\" ]; then rm -rf -- \"$d\"; fi; done"])
 
 
 def main():
@@ -311,6 +371,9 @@ def main():
     selected = select_files(client, config)
     print(f"Selected {len(selected)} files. Hashing...")
     entries = hash_files(selected, stage / "hash-cache.json")
+    if config.get("packed"):
+        print("Packing folder patches...")
+    packed = pack_folders(client, config, entries, selected, stage, args.dry_run)
     plans = [
         (folder, members or [e for e in entries.values() if e["path"].lower().startswith(folder.lower() + "/")],
          members is not None)
@@ -371,7 +434,7 @@ def main():
         sys.exit(f"manual names files that aren't published: {', '.join(unknown)}")
     for relative in sorted(entries):
         entry = dict(entries[relative])
-        entry["url"] = urllib.parse.quote(relative)
+        entry["url"] = packed.get(relative) or urllib.parse.quote(relative)
         if matches(relative, if_missing):
             entry["ifMissing"] = True
         if relative in manual:
@@ -418,7 +481,8 @@ def main():
         return
 
     extra_names = set(config.get("extras", {}))
-    upload(config, client, stage, [p for p in loose if p not in extra_names and p not in manual], extras_dir)
+    upload(config, client, stage, [p for p in loose if p not in extra_names and p not in manual and p not in packed],
+           extras_dir, packed)
     print(f"Published {args.version}.")
 
 
