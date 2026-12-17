@@ -36,7 +36,6 @@
     "Data/patch-WHE.peace.MPQ",
     "Data/patch-WHE.256-bit.MPQ",
     "Data/patch-Karesh.MPQ",
-    "Data/patch-SirenIsle.MPQ",
     "Data/patch-Maelstrom.MPQ"
   ],
   "exclude": [
@@ -94,7 +93,6 @@
     "Data/patch-WHE.peace.MPQ",
     "Data/patch-WHE.256-bit.MPQ",
     "Data/patch-Karesh.MPQ",
-    "Data/patch-SirenIsle.MPQ",
     "Data/patch-Maelstrom.MPQ"
   ],
   "loose": [
