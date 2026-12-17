@@ -149,7 +149,9 @@
     {"id": "lfgames", "name": "LFGames", "folders": ["LFGames"], "description": "Eight minigames to pass the time on long flights. They open on their own when you take a flight path."},
     {"id": "allstats", "folders": ["AllStats"], "description": "Shows every stat from the character window's dropdowns at once, beside the character window."},
     {"id": "petbattleui", "name": "Pet Battle UI", "folders": ["PetBattleUI"], "description": "Windows and buttons for pet battles: duel challenges, health bars, the pet currency and team setup by drag and drop. Without it, pet battles work through chat commands."},
-    {"id": "idtip", "folders": ["IdTip"], "description": "Adds IDs to tooltips: items, spells and more. Handy for bug reports."}
+    {"id": "idtip", "folders": ["IdTip"], "description": "Adds IDs to tooltips: items, spells and more. Handy for bug reports."},
+    {"id": "leatrix-plus", "name": "Leatrix Plus", "folders": ["Leatrix_Plus"], "description": "Quality-of-life settings in one panel: auto-repair, auto-sell junk, faster looting, quieter chat, interface tweaks and more. Type /ltp to open it."},
+    {"id": "leatrix-maps", "name": "Leatrix Maps", "folders": ["Leatrix_Maps"], "description": "World map improvements: a movable, scalable map, unexplored areas revealed, coordinates, zone levels and dungeon icons. Type /ltm for its settings."}
   ],
   "patches": [
     {"id": "y2010", "title": "Pretend it's 2010", "logo": "wotlk","optional": true, "switchable": true, "description": "Hides WHE's changes where the client allows it: character creation offers only the ten stock races, and custom-race bodies, helmets, the owlbear form and a few sounds and icons look as they did in 2010. Terrain and server features stay. Leave the optional patches off too.", "paths": ["Data/patch-Y2010.MPQ"]},
