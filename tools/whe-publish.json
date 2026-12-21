@@ -80,6 +80,7 @@
     "Data/patch-Harandar.MPQ",
     "Data/patch-ZephrasIsle.MPQ",
     "Data/patch-TurtleWorld.MPQ",
+    "Data/patch-ForeverWorld.MPQ",
     "Data/patch-Shadowlands.MPQ",
     "Data/patch-RisenDepths.MPQ"
   ],
@@ -129,6 +130,7 @@
     "Data/patch-Harandar.MPQ",
     "Data/patch-ZephrasIsle.MPQ",
     "Data/patch-TurtleWorld.MPQ",
+    "Data/patch-ForeverWorld.MPQ",
     "Data/patch-Shadowlands.MPQ",
     "Data/patch-Karesh.MPQ",
     "Data/patch-SirenIsle.MPQ",
@@ -418,6 +420,16 @@
       "description": "Terrain of the Turtle World phase. Without it, the phase shows no ground.",
       "paths": [
         "Data/patch-TurtleWorld.MPQ"
+      ]
+    },
+    {
+      "id": "forever-world",
+      "title": "Forever World",
+      "logo": "forever",
+      "optional": true,
+      "description": "WoW Forever's Eastern Kingdoms and Kalimdor, shown by the Forever Mirror that Narkk sells in Booty Bay. Without it, the mirror changes nothing you can see.",
+      "paths": [
+        "Data/patch-ForeverWorld.MPQ"
       ]
     },
     {
