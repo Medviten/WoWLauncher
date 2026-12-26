@@ -200,6 +200,7 @@
       "title": "Project Reforged HD characters",
       "logo": "wotlk",
       "optional": true,
+      "switchable": true,
       "description": "Project Reforged's HD models and textures for the stock races and the NPC goblins, about 2.7 GB. War realm only. WHE's own races and models stay as they are. Remove any other HD patch from Data first.",
       "paths": [
         "Data/patch-3-ReforgedHD.war.MPQ",

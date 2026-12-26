@@ -133,6 +133,9 @@ struct LauncherSettings {
     /// Switchable patches the player switched off on Home: their files wait in Data/tmpstore instead of Data.
     #[serde(default)]
     parked_patches: Vec<String>,
+    /// Starts the client with -vulkan, its Vulkan renderer, instead of the one Config.wtf picks.
+    #[serde(default)]
+    vulkan: bool,
 }
 
 impl Default for LauncherSettings {
@@ -170,6 +173,7 @@ impl Default for LauncherSettings {
             skipped_patches: Vec::new(),
             enabled_patches: None,
             parked_patches: Vec::new(),
+            vulkan: false,
         }
     }
 }
@@ -2231,6 +2235,9 @@ fn launch_game(app: tauri::AppHandle, settings: LauncherSettings) -> Result<(), 
     #[cfg(not(windows))]
     let mut command = linux::game_command(&executable, &settings.wine_command)?;
     command.current_dir(&root);
+    if settings.vulkan {
+        command.arg("-vulkan");
+    }
     if settings.auto_login {
         if let Some(saved) = login::load() {
             command.args(["-login", &saved.account, "-password", &saved.password]);

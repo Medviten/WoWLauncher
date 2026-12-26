@@ -377,20 +377,25 @@ async function changeEnabledPatches(ids) {
   }
 }
 
-// shortcut: one Home switch, for the first switchable patch that is on; a second switchable patch needs a list.
+// One Home switch per switchable patch that is on (the 2010 patch, the HD characters).
 function renderPatchSwitch() {
-  const patch = manifestPatches.find((entry) => entry.switchable && patchIsOn(entry));
-  $('#patchSwitchRow').hidden = !patch;
-  if (!patch) return;
-  const box = $('#patchSwitchInput');
-  box.dataset.patchId = patch.id;
-  box.checked = !(appState.settings.parkedPatches || []).includes(patch.id);
-  $('#patchSwitchLabel').textContent = patch.title;
+  const row = $('#patchSwitches');
+  row.replaceChildren(...manifestPatches.filter((entry) => entry.switchable && patchIsOn(entry)).map((patch) => {
+    const label = document.createElement('label');
+    label.className = 'whe-patch-switch';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = !(appState.settings.parkedPatches || []).includes(patch.id);
+    box.addEventListener('change', () => switchPatch(patch.id, box));
+    const title = document.createElement('span');
+    title.textContent = patch.title;
+    label.append(box, title);
+    return label;
+  }));
+  $('#vulkanInput').checked = Boolean(appState.settings.vulkan);
 }
 
-$('#patchSwitchInput').addEventListener('change', async () => {
-  const box = $('#patchSwitchInput');
-  const id = box.dataset.patchId;
+async function switchPatch(id, box) {
   const previous = appState.settings;
   const parked = (previous.parkedPatches || []).filter((entry) => entry !== id);
   if (!box.checked) parked.push(id);
@@ -403,9 +408,18 @@ $('#patchSwitchInput').addEventListener('change', async () => {
     appState.settings = (await invokeTauri('save_settings', { settings: previous }).catch(() => null)) || previous;
     showToast(String(error), 6000);
   } finally {
-    box.disabled = false;
     renderPatchSwitch();
   }
+}
+
+$('#vulkanInput').addEventListener('change', async () => {
+  const next = { ...appState.settings, vulkan: $('#vulkanInput').checked };
+  try {
+    appState.settings = (await invokeTauri('save_settings', { settings: next })) || next;
+  } catch (error) {
+    showToast(String(error), 6000);
+  }
+  renderPatchSwitch();
 });
 
 $('#patchesNavButton').addEventListener('click', () => {
