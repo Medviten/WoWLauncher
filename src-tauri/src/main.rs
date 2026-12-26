@@ -136,6 +136,9 @@ struct LauncherSettings {
     /// Starts the client with -vulkan, its Vulkan renderer, instead of the one Config.wtf picks.
     #[serde(default)]
     vulkan: bool,
+    /// Starts the client with -console: its console window (the crash log) and the in-game developer console.
+    #[serde(default)]
+    game_console: bool,
 }
 
 impl Default for LauncherSettings {
@@ -174,6 +177,7 @@ impl Default for LauncherSettings {
             enabled_patches: None,
             parked_patches: Vec::new(),
             vulkan: false,
+            game_console: false,
         }
     }
 }
@@ -2237,6 +2241,9 @@ fn launch_game(app: tauri::AppHandle, settings: LauncherSettings) -> Result<(), 
     command.current_dir(&root);
     if settings.vulkan {
         command.arg("-vulkan");
+    }
+    if settings.game_console {
+        command.arg("-console");
     }
     if settings.auto_login {
         if let Some(saved) = login::load() {

@@ -1900,6 +1900,7 @@ function populateSettingsForm() {
   patchListInput.value = appState.settings.patchList || '';
   cleanWdbInput.checked = appState.settings.cleanWdb !== false;
   clearCacheInput.checked = appState.settings.clearCache !== false;
+  $('#gameConsoleInput').checked = Boolean(appState.settings.gameConsole);
   closeActionSelect.value = appState.settings.closeAction || DEFAULT_SETTINGS.closeAction;
   playActionSelect.value = appState.settings.playAction || DEFAULT_SETTINGS.playAction;
 
@@ -2085,7 +2086,9 @@ $('#saveSettingsButton').addEventListener('click', async () => {
     wineCommand: $('#wineCommandInput').value.trim(),
     skippedPatches: appState.settings.skippedPatches || [],
     enabledPatches: appState.settings.enabledPatches ?? null,
-    parkedPatches: appState.settings.parkedPatches || []
+    parkedPatches: appState.settings.parkedPatches || [],
+    vulkan: Boolean(appState.settings.vulkan),
+    gameConsole: $('#gameConsoleInput').checked
   };
 
   try {
