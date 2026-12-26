@@ -64,7 +64,7 @@
     "vcruntime140_1.dll": "C:/Windows/System32/vcruntime140_1.dll",
     "Data/patch-Y2010.MPQ": "D:/wow-scratch/patch-Y2010.MPQ",
     "Data/patch-3-ReforgedHD.war.MPQ": "D:/WoW/Project Reforged/patch-AHD.mpq",
-    "Data/patch-3-ReforgedHD-dbc.war.MPQ": "D:/wow-scratch/hd/patch-3-ReforgedHD-dbc.war.MPQ"
+    "Data/patch-WHE-ReforgedHD.war.MPQ": "D:/wow-scratch/hd/patch-WHE-ReforgedHD.war.MPQ"
   },
   "mpqBuild": "D:/GitHub/WHE-256-bit/tools/models/mpq_build.py",
   "packed": [
@@ -203,7 +203,7 @@
       "description": "Project Reforged's HD models and textures for the stock races and the NPC goblins, about 2.7 GB. War realm only. WHE's own races and models stay as they are. Remove any other HD patch from Data first.",
       "paths": [
         "Data/patch-3-ReforgedHD.war.MPQ",
-        "Data/patch-3-ReforgedHD-dbc.war.MPQ"
+        "Data/patch-WHE-ReforgedHD.war.MPQ"
       ]
     },
     {
