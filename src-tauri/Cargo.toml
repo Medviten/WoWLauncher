@@ -1,6 +1,6 @@
 [package]
 name = "whe-launcher"
-version = "0.8.20"
+version = "0.8.21"
 description = "Desktop launcher for WHE"
 authors = ["WHE"]
 edition = "2021"
