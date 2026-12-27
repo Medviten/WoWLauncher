@@ -84,7 +84,13 @@
     "Data/patch-TurtleWorld.MPQ",
     "Data/patch-ForeverWorld.MPQ",
     "Data/patch-Shadowlands.MPQ",
-    "Data/patch-RisenDepths.MPQ"
+    "Data/patch-RisenDepths.MPQ",
+    "Data/patch-ZerethMortis.MPQ",
+    "Data/patch-ZaralekCavern.MPQ",
+    "Data/patch-EmeraldDreamDF.MPQ",
+    "Data/patch-Undermine.MPQ",
+    "Data/patch-Voidstorm.MPQ",
+    "Data/patch-SeasonOfDiscovery.MPQ"
   ],
   "bundleRoots": [
     "Data/patch-WHE.MPQ",
@@ -137,7 +143,13 @@
     "Data/patch-Karesh.MPQ",
     "Data/patch-SirenIsle.MPQ",
     "Data/patch-Maelstrom.MPQ",
-    "Data/patch-RisenDepths.MPQ"
+    "Data/patch-RisenDepths.MPQ",
+    "Data/patch-ZerethMortis.MPQ",
+    "Data/patch-ZaralekCavern.MPQ",
+    "Data/patch-EmeraldDreamDF.MPQ",
+    "Data/patch-Undermine.MPQ",
+    "Data/patch-Voidstorm.MPQ",
+    "Data/patch-SeasonOfDiscovery.MPQ"
   ],
   "remove": [
     "Data/patch-OAMaps.MPQ",
@@ -454,6 +466,66 @@
       "description": "Terrain and buildings of the Risen Depths, in Kalimdor's north-eastern sea. Without it, the place is empty when you get there.",
       "paths": [
         "Data/patch-RisenDepths.MPQ"
+      ]
+    },
+    {
+      "id": "zereth-mortis",
+      "title": "Zereth Mortis",
+      "logo": "shadowlands",
+      "optional": true,
+      "description": "Terrain and buildings of Zereth Mortis. Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-ZerethMortis.MPQ"
+      ]
+    },
+    {
+      "id": "zaralek-cavern",
+      "title": "Zaralek Cavern",
+      "logo": "dragonflight",
+      "optional": true,
+      "description": "Terrain and buildings of Zaralek Cavern, under the Dragon Isles. Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-ZaralekCavern.MPQ"
+      ]
+    },
+    {
+      "id": "emerald-dream",
+      "title": "The Emerald Dream",
+      "logo": "dragonflight",
+      "optional": true,
+      "description": "Terrain and buildings of the Emerald Dream. Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-EmeraldDreamDF.MPQ"
+      ]
+    },
+    {
+      "id": "undermine",
+      "title": "Undermine",
+      "logo": "tww",
+      "optional": true,
+      "description": "Terrain and buildings of Undermine. Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-Undermine.MPQ"
+      ]
+    },
+    {
+      "id": "voidstorm",
+      "title": "Voidstorm",
+      "logo": "midnight",
+      "optional": true,
+      "description": "Terrain and buildings of the Voidstorm. Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-Voidstorm.MPQ"
+      ]
+    },
+    {
+      "id": "season-of-discovery",
+      "title": "Season of Discovery",
+      "logo": "worgoblin",
+      "optional": true,
+      "description": "Terrain and buildings of Season of Discovery's maps (Demon Fall Canyon, Karazhan Crypts, Scarlet Enclave, Nightmare Grove, the Crystal Vale and the rest). Without it, the place is empty when you get there.",
+      "paths": [
+        "Data/patch-SeasonOfDiscovery.MPQ"
       ]
     }
   ]
