@@ -521,7 +521,7 @@
     {
       "id": "season-of-discovery",
       "title": "Season of Discovery",
-      "logo": "worgoblin",
+      "logo": "classic",
       "optional": true,
       "description": "Terrain and buildings of Season of Discovery's maps (Demon Fall Canyon, Karazhan Crypts, Scarlet Enclave, Nightmare Grove, the Crystal Vale and the rest). Without it, the place is empty when you get there.",
       "paths": [
