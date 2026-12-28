@@ -90,7 +90,9 @@
     "Data/patch-EmeraldDreamDF.MPQ",
     "Data/patch-Undermine.MPQ",
     "Data/patch-Voidstorm.MPQ",
-    "Data/patch-SeasonOfDiscovery.MPQ"
+    "Data/patch-SeasonOfDiscovery.MPQ",
+    "Data/patch-Garrison.MPQ",
+    "Data/patch-Housing.MPQ"
   ],
   "bundleRoots": [
     "Data/patch-WHE.MPQ",
@@ -149,7 +151,9 @@
     "Data/patch-EmeraldDreamDF.MPQ",
     "Data/patch-Undermine.MPQ",
     "Data/patch-Voidstorm.MPQ",
-    "Data/patch-SeasonOfDiscovery.MPQ"
+    "Data/patch-SeasonOfDiscovery.MPQ",
+    "Data/patch-Garrison.MPQ",
+    "Data/patch-Housing.MPQ"
   ],
   "remove": [
     "Data/patch-OAMaps.MPQ",
@@ -526,6 +530,26 @@
       "description": "Terrain and buildings of Season of Discovery's maps (Demon Fall Canyon, Karazhan Crypts, Scarlet Enclave, Nightmare Grove, the Crystal Vale and the rest). Without it, the place is empty when you get there.",
       "paths": [
         "Data/patch-SeasonOfDiscovery.MPQ"
+      ]
+    },
+    {
+      "id": "garrison",
+      "title": "Draenor garrisons",
+      "logo": "wod",
+      "optional": true,
+      "description": "Terrain and buildings of the Frostwall and Lunarfall garrisons, and their world maps. Without it, your garrison is empty when you get there.",
+      "paths": [
+        "Data/patch-Garrison.MPQ"
+      ]
+    },
+    {
+      "id": "housing",
+      "title": "Player housing",
+      "logo": "midnight",
+      "optional": true,
+      "description": "Terrain and buildings of Founder's Point, Razorwind Shores and the house interior. Without it, the neighborhoods are empty when you get there.",
+      "paths": [
+        "Data/patch-Housing.MPQ"
       ]
     }
   ]
