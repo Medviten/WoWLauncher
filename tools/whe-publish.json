@@ -173,7 +173,7 @@
     {"id": "esteria-garrison", "name": "Garrison", "author": "Kalibros", "folders": ["EsteriaGarrison", "Blizzard_GarrisonUI"], "description": "Kalibros's Draenor garrison windows: the landing page, the architect table and missions, with /garr to open them. Needs a realm with garrisons turned on, and the Draenor garrisons patch to see the garrison."}
   ],
   "patches": [
-    {"id": "y2010", "title": "Pretend it's 2010", "logo": "wotlk","optional": true, "switchable": true, "description": "Hides WHE's changes where the client allows it: character creation offers only the ten stock races, and custom-race bodies, helmets, the owlbear form and a few sounds and icons look as they did in 2010. Terrain and server features stay. Leave the optional patches off too.", "paths": ["Data/patch-Y2010.MPQ"]},
+    {"id": "y2010", "title": "Pretend it's 2010", "logo": "wotlk","optional": true, "switchable": true, "description": "Hides WHE's changes where the client allows it: character creation offers only the ten stock races, and custom-race bodies, helmets, the owlbear form and a few sounds and icons look as they did in 2010. Terrain and server features stay. Leave the optional patches off too. To see other players' custom races as stock ones, tick Camouflage custom races in Interface > AddOns > WHE.", "paths": ["Data/patch-Y2010.MPQ"]},
     {
       "id": "whe",
       "title": "WHE interface",
